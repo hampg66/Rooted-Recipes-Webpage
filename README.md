@@ -19,7 +19,10 @@ This is a proof of concept of a recipes sharing website developed for COM619 - D
 
 ### ✍️ Authors
 
-COM619 Assessment by group: James Webb, James Sexton, George Hampton, Sijal Bohora 
+James Webb - https://github.com/0webbj77
+James Sexton - https://github.com/JamesSexton0108
+George Hampton - https://github.com/hampg66
+Sijal Bohora - https://github.com/Zeren24
 
 
 ## 🚀 Usage
@@ -51,5 +54,4 @@ And be sure to specify any other minimum requirements like Python versions or op
 Add a link to the Discussions tab in your repo and invite users to open issues for bugs/feature requests.
 
 This is also a great place to invite others to contribute in any ways that make sense for your project. Point people to your DEVELOPMENT and/or CONTRIBUTING guides if you have them.
-
-COM619 Assessment by group: James Webb, James Sexton, George Hampton, Sijal Bohora 
+ 
