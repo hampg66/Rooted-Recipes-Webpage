@@ -3,15 +3,20 @@
     "@tailwindcss/cli": "^4.3.3",
     "ejs": "^6.0.1",
     "express": "^5.2.1",
+    "next": "^16.4.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.13.0",
+    "husky": "^8.0.0",
     "prettier": "^3.9.10",
     "vite": "^8.3.4",
-    "vitest": "^5.0.3",
-    "husky": "^8.0.0"
+    "vitest": "^5.0.3"
   },
   "overrides": {
     "@parcel/watcher": "2.6.0"
@@ -22,7 +27,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "next lint",
+    "lint": "eslint",
     "prettier": "prettier --write .",
     "types": "tsc",
     "open": "netlify open",
