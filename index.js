@@ -10,7 +10,7 @@ class Guest {
 }
 
 class User {
-  constructor({ id, username, password }) {
+  constructor({id, username, password}) {
     this.id = id;
     this.username = username;
     this.password = password;
@@ -29,7 +29,7 @@ app.get("/api/account", (req, res) => {
 });
 
 app.post("/api/users", (req, res) => {
-  const { username, password } = req.body ?? {};
+  const {username, password} = req.body ?? {};
 
   if (
     typeof username !== "string" ||
@@ -63,4 +63,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, Guest, User, users };
+module.exports = {app, Guest, User, users};
