@@ -13,6 +13,7 @@
     "@parcel/watcher": "2.6.0"
   },
   "scripts": {
+    "start": "node index.js",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
