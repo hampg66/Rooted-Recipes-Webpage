@@ -18,6 +18,8 @@ class User {
   }
 }
 
+class Recipe {}
+
 app.use(express.json());
 app.use((req, res, next) => {
   req.account = new Guest();
@@ -63,4 +65,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = {app, Guest, User, users};
+module.exports = {app, Guest, User, Recipe, users};
