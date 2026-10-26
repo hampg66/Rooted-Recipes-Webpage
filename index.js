@@ -10,10 +10,13 @@ class Guest {
 }
 
 class User {
-  constructor({id, username, password}) {
+  constructor({id, username, email, password, profile_picture = null, bio = null}) {
     this.id = id;
     this.username = username;
+    this.email = email;
     this.password = password;
+    this.profile_picture = profile_picture;
+    this.bio = bio;
     this.role = "User";
   }
 }
@@ -31,29 +34,53 @@ app.get("/api/account", (req, res) => {
 });
 
 app.post("/api/users", (req, res) => {
-  const {username, password} = req.body ?? {};
+  const {username, email, password, profile_picture, bio} = req.body ?? {};
 
   if (
     typeof username !== "string" ||
     !username.trim() ||
+    typeof email !== "string" ||
+    !email.trim() ||
     typeof password !== "string" ||
-    !password
+    !password ||
+    (profile_picture !== undefined && typeof profile_picture !== "string") ||
+    (bio !== undefined && typeof bio !== "string")
   ) {
     return res.status(400).json({
-      error: "Username and password are required.",
+      error: "Username, email, and password are required.",
+    });
+  }
+
+  const normalizedUsername = username.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+  if (
+    users.some(
+      (existingUser) =>
+        existingUser.username === normalizedUsername ||
+        existingUser.email === normalizedEmail,
+    )
+  ) {
+    return res.status(409).json({
+      error: "Username and email must be unique.",
     });
   }
 
   const user = new User({
     id: users.length + 1,
-    username: username.trim(),
+    username: normalizedUsername,
+    email: normalizedEmail,
     password,
+    profile_picture,
+    bio,
   });
 
   users.push(user);
   return res.status(201).json({
     id: user.id,
     username: user.username,
+    email: user.email,
+    profile_picture: user.profile_picture,
+    bio: user.bio,
     role: user.role,
   });
 });
