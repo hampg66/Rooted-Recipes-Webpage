@@ -28,7 +28,31 @@ class User {
   }
 }
 
-class Recipe {}
+class Recipes {
+  constructor({
+    id,
+    title,
+    description,
+    privacy,
+    prep_time_minutes,
+    cook_time_minutes,
+    servings,
+    thumbnail_url,
+    ingredients,
+    instructions,
+  }) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.privacy = privacy;
+    this.prep_time_minutes = prep_time_minutes;
+    this.cook_time_minutes = cook_time_minutes;
+    this.servings = servings;
+    this.thumbnail_url = thumbnail_url;
+    this.ingredients = ingredients;
+    this.instructions = instructions;
+  }
+}
 
 app.use(express.json());
 app.use((req, res, next) => {
@@ -99,4 +123,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = {app, Guest, User, Recipe, users};
+module.exports = {app, Guest, User, Recipes, users};
