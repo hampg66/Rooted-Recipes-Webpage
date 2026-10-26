@@ -10,11 +10,47 @@ class Guest {
 }
 
 class User {
-  constructor({id, username, password}) {
+  constructor({
+    id,
+    username,
+    email,
+    password,
+    profile_picture = null,
+    bio = null,
+  }) {
     this.id = id;
     this.username = username;
+    this.email = email;
     this.password = password;
+    this.profile_picture = profile_picture;
+    this.bio = bio;
     this.role = "User";
+  }
+}
+
+class Recipes {
+  constructor({
+    id,
+    title,
+    description,
+    privacy,
+    prep_time_minutes,
+    cook_time_minutes,
+    servings,
+    thumbnail_url,
+    ingredients,
+    instructions,
+  }) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.privacy = privacy;
+    this.prep_time_minutes = prep_time_minutes;
+    this.cook_time_minutes = cook_time_minutes;
+    this.servings = servings;
+    this.thumbnail_url = thumbnail_url;
+    this.ingredients = ingredients;
+    this.instructions = instructions;
   }
 }
 
@@ -29,29 +65,53 @@ app.get("/api/account", (req, res) => {
 });
 
 app.post("/api/users", (req, res) => {
-  const {username, password} = req.body ?? {};
+  const {username, email, password, profile_picture, bio} = req.body ?? {};
 
   if (
     typeof username !== "string" ||
     !username.trim() ||
+    typeof email !== "string" ||
+    !email.trim() ||
     typeof password !== "string" ||
-    !password
+    !password ||
+    (profile_picture !== undefined && typeof profile_picture !== "string") ||
+    (bio !== undefined && typeof bio !== "string")
   ) {
     return res.status(400).json({
-      error: "Username and password are required.",
+      error: "Username, email, and password are required.",
+    });
+  }
+
+  const normalizedUsername = username.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+  if (
+    users.some(
+      (existingUser) =>
+        existingUser.username === normalizedUsername ||
+        existingUser.email === normalizedEmail,
+    )
+  ) {
+    return res.status(409).json({
+      error: "Username and email must be unique.",
     });
   }
 
   const user = new User({
     id: users.length + 1,
-    username: username.trim(),
+    username: normalizedUsername,
+    email: normalizedEmail,
     password,
+    profile_picture,
+    bio,
   });
 
   users.push(user);
   return res.status(201).json({
     id: user.id,
     username: user.username,
+    email: user.email,
+    profile_picture: user.profile_picture,
+    bio: user.bio,
     role: user.role,
   });
 });
@@ -63,4 +123,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = {app, Guest, User, users};
+module.exports = {app, Guest, User, Recipes, users};
