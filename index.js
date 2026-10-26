@@ -10,7 +10,14 @@ class Guest {
 }
 
 class User {
-  constructor({id, username, email, password, profile_picture = null, bio = null}) {
+  constructor({
+    id,
+    username,
+    email,
+    password,
+    profile_picture = null,
+    bio = null,
+  }) {
     this.id = id;
     this.username = username;
     this.email = email;
