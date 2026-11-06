@@ -1,7 +1,28 @@
 const express = require("express");
+const crypto = require("node:crypto");
+const {promisify} = require("node:util");
 const app = express();
 
+const scrypt = promisify(crypto.scrypt);
+const KEY_LENGTH = 64;
+
 const users = [];
+
+// Generates a hash using a unique per user salt
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = await scrypt(password, salt, KEY_LENGTH);
+  return `${salt.toString("hex")}:${hash.toString("hex")}`;
+}
+
+// Comparison against a value produced by hashPassword
+async function verifyPassword(password, stored) {
+  const [saltHex, hashHex] = String(stored).split(":");
+  if (!saltHex || !hashHex) return false;
+  const expected = Buffer.from(hashHex, "hex");
+  const actual = await scrypt(password, Buffer.from(saltHex, "hex"), KEY_LENGTH);
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+}
 
 class Guest {
   constructor() {
@@ -64,7 +85,7 @@ app.get("/api/account", (req, res) => {
   res.json(req.account);
 });
 
-app.post("/api/users", (req, res) => {
+app.post("/api/users", async (req, res) => {
   const {username, email, password, profile_picture, bio} = req.body ?? {};
 
   if (
@@ -100,7 +121,7 @@ app.post("/api/users", (req, res) => {
     id: users.length + 1,
     username: normalizedUsername,
     email: normalizedEmail,
-    password,
+    password: await hashPassword(password),
     profile_picture,
     bio,
   });
@@ -123,4 +144,12 @@ if (require.main === module) {
   });
 }
 
-module.exports = {app, Guest, User, Recipes, users};
+module.exports = {
+  app,
+  Guest,
+  User,
+  Recipes,
+  users,
+  hashPassword,
+  verifyPassword,
+};
