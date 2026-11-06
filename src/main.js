@@ -38,6 +38,38 @@ const searchInput = document.getElementById("search");
 const loginBtn = document.getElementById("login-btn");
 const modal = document.getElementById("login-modal");
 const loginForm = document.getElementById("login-form");
+const loginError = document.getElementById("login-error");
+
+// ---------- API ----------
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, body };
+}
+
+function renderAuth() {
+  loginBtn.textContent = state.loggedIn ? "Logout" : "Login";
+}
+
+// Restore the logged-in state from the session cookie on page load.
+async function loadAccount() {
+  try {
+    const { ok, body } = await api("/api/account");
+    state.loggedIn = ok && body?.role === "User";
+  } catch {
+    state.loggedIn = false;
+  }
+  renderAuth();
+}
+
+function showLoginError(message) {
+  loginError.textContent = message;
+  loginError.hidden = !message;
+}
 
 // ---------- Rendering ----------
 function renderCategories() {
@@ -85,6 +117,7 @@ function openModal() {
 function closeModal() {
   modal.hidden = true;
   loginForm.reset();
+  showLoginError("");
 }
 
 // ---------- Events ----------
@@ -125,10 +158,15 @@ recipeGrid.addEventListener("click", (e) => {
   renderRecipes();
 });
 
-loginBtn.addEventListener("click", () => {
+loginBtn.addEventListener("click", async () => {
   if (state.loggedIn) {
+    try {
+      await api("/api/logout", { method: "POST" });
+    } catch {
+      // Network failure: still clear local state; the cookie expires server-side.
+    }
     state.loggedIn = false;
-    loginBtn.textContent = "Login";
+    renderAuth();
   } else {
     openModal();
   }
@@ -138,11 +176,31 @@ modal.addEventListener("click", (e) => {
   if (e.target === modal || e.target.closest(".modal-close")) closeModal();
 });
 
-loginForm.addEventListener("submit", (e) => {
+loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  // TODO: replace with a real call to your back end
+  showLoginError("");
+  const { identifier, password } = Object.fromEntries(new FormData(loginForm));
+
+  try {
+    const { ok, status, body } = await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({ identifier, password }),
+    });
+    if (!ok) {
+      showLoginError(
+        status === 401
+          ? "Incorrect username/email or password."
+          : (body?.error ?? "Login failed. Please try again."),
+      );
+      return;
+    }
+  } catch {
+    showLoginError("Could not reach the server. Please try again later.");
+    return;
+  }
+
   state.loggedIn = true;
-  loginBtn.textContent = "Logout";
+  renderAuth();
   closeModal();
 });
 
@@ -163,3 +221,4 @@ document.addEventListener(
 // ---------- Start ----------
 renderCategories();
 renderRecipes();
+loadAccount();
