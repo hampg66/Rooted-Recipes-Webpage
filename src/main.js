@@ -39,6 +39,9 @@ const loginBtn = document.getElementById("login-btn");
 const modal = document.getElementById("login-modal");
 const loginForm = document.getElementById("login-form");
 const loginError = document.getElementById("login-error");
+const signupModal = document.getElementById("signup-modal");
+const signupForm = document.getElementById("signup-form");
+const signupError = document.getElementById("signup-error");
 
 // ---------- API ----------
 async function api(path, options = {}) {
@@ -176,37 +179,106 @@ modal.addEventListener("click", (e) => {
   if (e.target === modal || e.target.closest(".modal-close")) closeModal();
 });
 
-loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  showLoginError("");
-  const { identifier, password } = Object.fromEntries(new FormData(loginForm));
-
+// Returns an error message, or null on success (state is updated on success).
+async function login(identifier, password) {
   try {
     const { ok, status, body } = await api("/api/login", {
       method: "POST",
       body: JSON.stringify({ identifier, password }),
     });
     if (!ok) {
-      showLoginError(
-        status === 401
-          ? "Incorrect username/email or password."
-          : (body?.error ?? "Login failed. Please try again."),
+      return status === 401
+        ? "Incorrect username/email or password."
+        : (body?.error ?? "Login failed. Please try again.");
+    }
+  } catch {
+    return "Could not reach the server. Please try again later.";
+  }
+  state.loggedIn = true;
+  renderAuth();
+  return null;
+}
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showLoginError("");
+  const { identifier, password } = Object.fromEntries(new FormData(loginForm));
+
+  const error = await login(identifier, password);
+  if (error) {
+    showLoginError(error);
+    return;
+  }
+  closeModal();
+});
+
+// ---------- Sign-up ----------
+function showSignupError(message) {
+  signupError.textContent = message;
+  signupError.hidden = !message;
+}
+
+function openSignup() {
+  closeModal();
+  signupModal.hidden = false;
+}
+
+function closeSignup() {
+  signupModal.hidden = true;
+  signupForm.reset();
+  showSignupError("");
+}
+
+document.getElementById("create-account").addEventListener("click", openSignup);
+
+document.getElementById("back-to-login").addEventListener("click", () => {
+  closeSignup();
+  openModal();
+});
+
+signupModal.addEventListener("click", (e) => {
+  if (e.target === signupModal || e.target.closest(".modal-close")) {
+    closeSignup();
+  }
+});
+
+signupForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showSignupError("");
+  const { username, email, password, confirm } = Object.fromEntries(
+    new FormData(signupForm),
+  );
+
+  if (password !== confirm) {
+    showSignupError("Passwords do not match.");
+    return;
+  }
+
+  try {
+    const { ok, status, body } = await api("/api/users", {
+      method: "POST",
+      body: JSON.stringify({ username, email, password }),
+    });
+    if (!ok) {
+      showSignupError(
+        status === 409
+          ? "That username or email is already in use."
+          : (body?.error ?? "Could not create the account."),
       );
       return;
     }
   } catch {
-    showLoginError("Could not reach the server. Please try again later.");
+    showSignupError("Could not reach the server. Please try again later.");
     return;
   }
 
-  state.loggedIn = true;
-  renderAuth();
-  closeModal();
-});
-
-document.getElementById("create-account").addEventListener("click", () => {
-  // TODO: link to the sign-up page (issue #7)
-  alert("Account creation coming soon!");
+  // Account created: log the new user straight in.
+  const error = await login(username, password);
+  if (error) {
+    showSignupError(`Account created, but automatic login failed. ${error}`);
+    return;
+  }
+  closeSignup();
 });
 
 // Placeholder colour if an image file is missing

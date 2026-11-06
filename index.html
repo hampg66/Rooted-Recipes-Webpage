@@ -47,5 +47,22 @@
         </div>
       </form>
     </div>
+
+    <!-- Sign-up modal -->
+    <div id="signup-modal" class="modal" hidden>
+      <form id="signup-form" class="modal-box">
+        <button type="button" class="modal-close" aria-label="Close">&times;</button>
+        <p>Create your Rooted Recipes account.</p>
+        <input type="text" name="username" placeholder="Username" autocomplete="username" required />
+        <input type="email" name="email" placeholder="Email" autocomplete="email" required />
+        <input type="password" name="password" placeholder="Password" autocomplete="new-password" required />
+        <input type="password" name="confirm" placeholder="Confirm password" autocomplete="new-password" required />
+        <p id="signup-error" class="login-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="back-to-login">Back to login</button>
+          <button type="submit" class="btn-primary">Sign up</button>
+        </div>
+      </form>
+    </div>
   </body>
 </html>
