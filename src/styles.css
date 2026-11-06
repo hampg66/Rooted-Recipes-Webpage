@@ -86,7 +86,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: url("images/hero.jpg") center / cover no-repeat, #8a6a50;
+  background:
+    url("images/hero.jpg") center / cover no-repeat,
+    #8a6a50;
   border-bottom: 8px solid var(--green);
 }
 
