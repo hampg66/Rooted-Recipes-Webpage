@@ -19,7 +19,7 @@ This is a proof of concept of a recipes sharing website developed for COM619 - D
 James Webb - https://github.com/0webbj77
 James Sexton - https://github.com/JamesSexton0108
 George Hampton - https://github.com/hampg66
-Sijal Bohora - https://github.com/Zeren24
+Sijal Bohora - https://github.com/Sijal24
 
 ## 🚀 Usage
 
