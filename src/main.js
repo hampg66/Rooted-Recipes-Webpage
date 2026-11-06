@@ -1,20 +1,45 @@
 // ---------- Data (swap for your database/API later) ----------
 const categories = [
-  { name: "Pizza", image: "src/images/pizza.jpg" },
-  { name: "Pasta", image: "src/images/pasta.jpg" },
-  { name: "Beef", image: "src/images/beef.jpg" },
-  { name: "Fish", image: "src/images/fish.jpg" },
-  { name: "Vegetarian", image: "src/images/vegetarian.jpg" },
-  { name: "Vegan", image: "src/images/vegan.jpg" },
-  { name: "Desserts", image: "src/images/desserts.jpg" },
+  {name: "Pizza", image: "src/images/pizza.jpg"},
+  {name: "Pasta", image: "src/images/pasta.jpg"},
+  {name: "Beef", image: "src/images/beef.jpg"},
+  {name: "Fish", image: "src/images/fish.jpg"},
+  {name: "Vegetarian", image: "src/images/vegetarian.jpg"},
+  {name: "Vegan", image: "src/images/vegan.jpg"},
+  {name: "Desserts", image: "src/images/desserts.jpg"},
 ];
 
 const recipes = [
-  { id: 1, title: "Cheesy Spaghetti", category: "Pasta", image: "src/images/cheesy-spaghetti.jpg" },
-  { id: 2, title: "Crispy Sushi Roll", category: "Fish", image: "src/images/sushi-roll.jpg" },
-  { id: 3, title: "Chicken Wrap", category: "Beef", image: "src/images/chicken-wrap.jpg" },
-  { id: 4, title: "Chicken Korma", category: "Vegetarian", image: "src/images/chicken-korma.jpg" },
-  { id: 5, title: "Salmon and Rice", category: "Fish", image: "src/images/salmon-rice.jpg" },
+  {
+    id: 1,
+    title: "Cheesy Spaghetti",
+    category: "Pasta",
+    image: "src/images/cheesy-spaghetti.jpg",
+  },
+  {
+    id: 2,
+    title: "Crispy Sushi Roll",
+    category: "Fish",
+    image: "src/images/sushi-roll.jpg",
+  },
+  {
+    id: 3,
+    title: "Chicken Wrap",
+    category: "Beef",
+    image: "src/images/chicken-wrap.jpg",
+  },
+  {
+    id: 4,
+    title: "Chicken Korma",
+    category: "Vegetarian",
+    image: "src/images/chicken-korma.jpg",
+  },
+  {
+    id: 5,
+    title: "Salmon and Rice",
+    category: "Fish",
+    image: "src/images/salmon-rice.jpg",
+  },
 ];
 
 // ---------- State ----------
