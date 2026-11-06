@@ -29,15 +29,14 @@ app.get("/api/test-db", async (req, res) => {
       success: true,
       message: "Connected to MongoDB Atlas!",
       database: db.databaseName,
-      sampleUser: result
+      sampleUser: result,
     });
-
   } catch (error) {
     console.error(error);
 
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });
