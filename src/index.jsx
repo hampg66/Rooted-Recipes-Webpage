@@ -243,6 +243,20 @@ app.post("/api/login", async (req, res) => {
   });
 });
 
+// deletes the current session and clears the cookie
+// should only be called when already logged out
+app.post("/api/logout", (req, res) => {
+  const token = getCookie(req, SESSION_COOKIE);
+  if (token) sessions.delete(token);
+
+  res.clearCookie(SESSION_COOKIE, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+  return res.status(204).end();
+});
+
 if (require.main === module) {
   const port = process.env.PORT || 3000;
   app.listen(port, () => {
