@@ -87,13 +87,57 @@ hashPassword(crypto.randomBytes(16).toString("hex")).then((h) => {
 });
 
 app.use(express.json());
+// Reads a single cookie value from the Cookie header
+function getCookie(req, name) {
+  const header = req.headers.cookie;
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index === -1) continue;
+    if (part.slice(0, index).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(index + 1).trim());
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+// Account details that are safe to send to the client (not the password)
+function publicAccount(account) {
+  if (!(account instanceof User)) return {role: account.role};
+  return {
+    id: account.id,
+    username: account.username,
+    email: account.email,
+    profile_picture: account.profile_picture,
+    bio: account.bio,
+    role: account.role,
+  };
+}
+
+// Resolve the session cookie to a User
+// fall back to guest
 app.use((req, res, next) => {
   req.account = new Guest();
+
+  const token = getCookie(req, SESSION_COOKIE);
+  const session = token && sessions.get(token);
+  if (session) {
+    if (session.expiresAt <= Date.now()) {
+      sessions.delete(token);
+    } else {
+      const user = users.find((u) => u.id === session.userId);
+      if (user) req.account = user;
+    }
+  }
   next();
 });
 
 app.get("/api/account", (req, res) => {
-  res.json(req.account);
+  res.json(publicAccount(req.account));
 });
 
 app.post("/api/users", async (req, res) => {
