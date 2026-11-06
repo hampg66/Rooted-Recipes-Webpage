@@ -8,6 +8,11 @@ const KEY_LENGTH = 64;
 
 const users = [];
 
+// token -> {userId, expiresAt}, currently lost on a restart
+const SESSION_COOKIE = "session";
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const sessions = new Map();
+
 // Generates a hash using a unique per user salt
 async function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -75,6 +80,12 @@ class Recipes {
   }
 }
 
+// dummy hash of a throwaway password, used to equalise login timing when the account doesn't exist
+let DUMMY_HASH = "";
+hashPassword(crypto.randomBytes(16).toString("hex")).then((h) => {
+  DUMMY_HASH = h;
+});
+
 app.use(express.json());
 app.use((req, res, next) => {
   req.account = new Guest();
@@ -137,6 +148,57 @@ app.post("/api/users", async (req, res) => {
   });
 });
 
+app.post("/api/login", async (req, res) => {
+  const {identifier, password} = req.body ?? {};
+
+  if (
+    typeof identifier !== "string" ||
+    !identifier.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    return res.status(400).json({
+      error: "Username or email and password are required.",
+    });
+  }
+
+  // Accept either username or email
+  const trimmed = identifier.trim();
+  const lowered = trimmed.toLowerCase();
+  const user = users.find((u) => u.username === trimmed || u.email === lowered);
+
+  // always run a hash comparison so a differing response time doesn't reveal that an account exists
+  // use one generic error for both failure cases
+  const passwordOk = await verifyPassword(
+    password,
+    user ? user.password : DUMMY_HASH,
+  );
+  if (!user || !passwordOk) {
+    return res.status(401).json({error: "Invalid credentials."});
+  }
+
+  const token = crypto.randomBytes(32).toString("hex");
+  sessions.set(token, {
+    userId: user.id,
+    expiresAt: Date.now() + SESSION_TTL_MS,
+  });
+
+  res.cookie(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: SESSION_TTL_MS,
+  });
+  return res.json({
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    profile_picture: user.profile_picture,
+    bio: user.bio,
+    role: user.role,
+  });
+});
+
 if (require.main === module) {
   const port = process.env.PORT || 3000;
   app.listen(port, () => {
@@ -150,6 +212,8 @@ module.exports = {
   User,
   Recipes,
   users,
+  sessions,
+  SESSION_COOKIE,
   hashPassword,
   verifyPassword,
 };
