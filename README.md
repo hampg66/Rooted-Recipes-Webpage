@@ -48,3 +48,5 @@ _You may be inclined to add development instructions here, don't._
 Add a link to the Discussions tab in your repo and invite users to open issues for bugs/feature requests.
 
 This is also a good place to invite others to contribute in any ways that make sense for your project. Point people to your DEVELOPMENT and/or CONTRIBUTING guides if you have them.
+
+TESTING CLOUDFLARE DEPLOYMENT 2
