@@ -30,6 +30,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "server": "tsx src/index.jsx",
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",

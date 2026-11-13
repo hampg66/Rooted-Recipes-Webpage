@@ -255,6 +255,12 @@ body {
   border-radius: 4px;
 }
 
+.login-error {
+  margin: 0;
+  color: #ffb4b4;
+  font-size: 0.9rem;
+}
+
 .modal-close {
   position: absolute;
   top: 6px;
