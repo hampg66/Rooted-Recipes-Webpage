@@ -25,8 +25,15 @@ async function verifyPassword(password, stored) {
   const [saltHex, hashHex] = String(stored).split(":");
   if (!saltHex || !hashHex) return false;
   const expected = Buffer.from(hashHex, "hex");
-  const actual = await scrypt(password, Buffer.from(saltHex, "hex"), KEY_LENGTH);
-  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  const actual = await scrypt(
+    password,
+    Buffer.from(saltHex, "hex"),
+    KEY_LENGTH,
+  );
+  return (
+    expected.length === actual.length &&
+    crypto.timingSafeEqual(expected, actual)
+  );
 }
 
 class Guest {

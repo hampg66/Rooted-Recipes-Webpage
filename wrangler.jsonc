@@ -1,9 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rooted-recipes-webpage",
+  "main": "worker/index.mjs",
   "compatibility_date": "2026-10-30",
+  // Address of the hosted Express API
+  // When empty, /api/* requests recieve "not connected yet"
+  "vars": {"API_ORIGIN": ""},
   "assets": {
     "directory": "./dist",
+    // Run the Worker first for API calls so they can be forwarded to Express.
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "single-page-application",
   },
 }
