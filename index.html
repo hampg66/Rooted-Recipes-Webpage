@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rooted Recipes</title>
     <link rel="stylesheet" type="text/css" href="src/styles.css" />
+    <script>
+      // Apply the saved theme before the page draws (avoids a white flash)
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="src/main.js" defer></script>
   </head>
   <body>
@@ -17,9 +25,18 @@
         <span class="brand-name">Rooted <span class="brand-accent">Recipes</span></span>
       </a>
 
-      <input id="search" class="search" type="search" placeholder="Search" aria-label="Search recipes" />
+      <input
+        id="search"
+        class="search"
+        type="search"
+        placeholder="Search"
+        aria-label="Search recipes"
+      />
 
-      <button id="login-btn" class="login-btn" type="button">Login</button>
+      <div class="header-actions">
+        <button id="theme-btn" class="theme-btn" type="button" aria-label="Switch to dark mode">🌙</button>
+        <button id="login-btn" class="login-btn" type="button">Login</button>
+      </div>
     </header>
 
     <!-- Hero -->
@@ -28,7 +45,10 @@
     </section>
 
     <main class="content">
+      <!-- Categories -->
       <ul id="categories" class="categories" aria-label="Recipe categories"></ul>
+
+      <!-- Recipe cards -->
       <section id="recipes" class="recipes" aria-label="Recipes"></section>
       <p id="no-results" class="no-results" hidden>No recipes found.</p>
     </main>
