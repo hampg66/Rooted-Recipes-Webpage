@@ -1,4 +1,4 @@
-// ---------- Data (swap for your database/API later) ----------
+//  Data 
 const categories = [
   {name: "Pizza", image: "src/images/pizza.jpg"},
   {name: "Pasta", image: "src/images/pasta.jpg"},
@@ -61,6 +61,7 @@ const recipeGrid = document.getElementById("recipes");
 const noResults = document.getElementById("no-results");
 const searchInput = document.getElementById("search");
 const loginBtn = document.getElementById("login-btn");
+const themeBtn = document.getElementById("theme-btn");
 const modal = document.getElementById("login-modal");
 const loginForm = document.getElementById("login-form");
 const loginError = document.getElementById("login-error");
@@ -306,7 +307,7 @@ signupForm.addEventListener("submit", async (e) => {
   closeSignup();
 });
 
-// Placeholder colour if an image file is missing
+// Hide broken images until the real files are added
 document.addEventListener(
   "error",
   (e) => {
@@ -314,6 +315,35 @@ document.addEventListener(
   },
   true,
 );
+
+// ---------- Dark / light mode ----------
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  if (dark) document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+
+  if (themeBtn) {
+    themeBtn.textContent = dark ? "☀️" : "🌙";
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // storage blocked – theme just won't be remembered
+  }
+}
+
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    applyTheme(isDark ? "light" : "dark");
+  });
+} else {
+  console.warn('No #theme-btn found – add the 🌙 button to index.html');
+}
+
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 // ---------- Start ----------
 renderCategories();
