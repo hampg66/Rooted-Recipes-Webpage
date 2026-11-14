@@ -64,7 +64,41 @@ const loginBtn = document.getElementById("login-btn");
 const themeBtn = document.getElementById("theme-btn");
 const modal = document.getElementById("login-modal");
 const loginForm = document.getElementById("login-form");
-const createAccountBtn = document.getElementById("create-account");
+const loginError = document.getElementById("login-error");
+const signupModal = document.getElementById("signup-modal");
+const signupForm = document.getElementById("signup-form");
+const signupError = document.getElementById("signup-error");
+
+// ---------- API ----------
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, body };
+}
+
+function renderAuth() {
+  loginBtn.textContent = state.loggedIn ? "Logout" : "Login";
+}
+
+// Restore the logged-in state from the session cookie on page load.
+async function loadAccount() {
+  try {
+    const { ok, body } = await api("/api/account");
+    state.loggedIn = ok && body?.role === "User";
+  } catch {
+    state.loggedIn = false;
+  }
+  renderAuth();
+}
+
+function showLoginError(message) {
+  loginError.textContent = message;
+  loginError.hidden = !message;
+}
 
 // ---------- Rendering ----------
 function renderCategories() {
@@ -112,6 +146,7 @@ function openModal() {
 function closeModal() {
   modal.hidden = true;
   loginForm.reset();
+  showLoginError("");
 }
 
 // ---------- Events ----------
@@ -152,10 +187,15 @@ recipeGrid.addEventListener("click", (e) => {
   renderRecipes();
 });
 
-loginBtn.addEventListener("click", () => {
+loginBtn.addEventListener("click", async () => {
   if (state.loggedIn) {
+    try {
+      await api("/api/logout", { method: "POST" });
+    } catch {
+      // Network failure: still clear local state; the cookie expires server-side.
+    }
     state.loggedIn = false;
-    loginBtn.textContent = "Login";
+    renderAuth();
   } else {
     openModal();
   }
@@ -165,20 +205,107 @@ modal.addEventListener("click", (e) => {
   if (e.target === modal || e.target.closest(".modal-close")) closeModal();
 });
 
-loginForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  // TODO: replace with a real call to your back end
+// Returns an error message, or null on success (state is updated on success).
+async function login(identifier, password) {
+  try {
+    const { ok, status, body } = await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({ identifier, password }),
+    });
+    if (!ok) {
+      return status === 401
+        ? "Incorrect username/email or password."
+        : (body?.error ?? "Login failed. Please try again.");
+    }
+  } catch {
+    return "Could not reach the server. Please try again later.";
+  }
   state.loggedIn = true;
-  loginBtn.textContent = "Logout";
+  renderAuth();
+  return null;
+}
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showLoginError("");
+  const { identifier, password } = Object.fromEntries(new FormData(loginForm));
+
+  const error = await login(identifier, password);
+  if (error) {
+    showLoginError(error);
+    return;
+  }
   closeModal();
 });
 
-if (createAccountBtn) {
-  createAccountBtn.addEventListener("click", () => {
-    // TODO: link to the sign-up page (issue #7)
-    alert("Account creation coming soon!");
-  });
+// ---------- Sign-up ----------
+function showSignupError(message) {
+  signupError.textContent = message;
+  signupError.hidden = !message;
 }
+
+function openSignup() {
+  closeModal();
+  signupModal.hidden = false;
+}
+
+function closeSignup() {
+  signupModal.hidden = true;
+  signupForm.reset();
+  showSignupError("");
+}
+
+document.getElementById("create-account").addEventListener("click", openSignup);
+
+document.getElementById("back-to-login").addEventListener("click", () => {
+  closeSignup();
+  openModal();
+});
+
+signupModal.addEventListener("click", (e) => {
+  if (e.target === signupModal || e.target.closest(".modal-close")) {
+    closeSignup();
+  }
+});
+
+signupForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showSignupError("");
+  const { username, email, password, confirm } = Object.fromEntries(
+    new FormData(signupForm),
+  );
+
+  if (password !== confirm) {
+    showSignupError("Passwords do not match.");
+    return;
+  }
+
+  try {
+    const { ok, status, body } = await api("/api/users", {
+      method: "POST",
+      body: JSON.stringify({ username, email, password }),
+    });
+    if (!ok) {
+      showSignupError(
+        status === 409
+          ? "That username or email is already in use."
+          : (body?.error ?? "Could not create the account."),
+      );
+      return;
+    }
+  } catch {
+    showSignupError("Could not reach the server. Please try again later.");
+    return;
+  }
+
+  // Account created: log the new user straight in.
+  const error = await login(username, password);
+  if (error) {
+    showSignupError(`Account created, but automatic login failed. ${error}`);
+    return;
+  }
+  closeSignup();
+});
 
 // Hide broken images until the real files are added
 document.addEventListener(
@@ -221,3 +348,4 @@ applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light")
 // ---------- Start ----------
 renderCategories();
 renderRecipes();
+loadAccount();
