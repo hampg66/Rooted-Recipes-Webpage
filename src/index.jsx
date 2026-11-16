@@ -1,6 +1,9 @@
+require("dotenv").config();
+
 const express = require("express");
 const crypto = require("node:crypto");
 const {promisify} = require("node:util");
+const {connectDB} = require("./config/database");
 const app = express();
 
 const scrypt = promisify(crypto.scrypt);
@@ -25,8 +28,15 @@ async function verifyPassword(password, stored) {
   const [saltHex, hashHex] = String(stored).split(":");
   if (!saltHex || !hashHex) return false;
   const expected = Buffer.from(hashHex, "hex");
-  const actual = await scrypt(password, Buffer.from(saltHex, "hex"), KEY_LENGTH);
-  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  const actual = await scrypt(
+    password,
+    Buffer.from(saltHex, "hex"),
+    KEY_LENGTH,
+  );
+  return (
+    expected.length === actual.length &&
+    crypto.timingSafeEqual(expected, actual)
+  );
 }
 
 class Guest {
@@ -257,11 +267,23 @@ app.post("/api/logout", (req, res) => {
   return res.status(204).end();
 });
 
+async function startServer() {
+  try {
+    //This connects to the database and before the server starts
+    await connectDB();
+
+    const port = process.env.PORT || 3000;
+    app.listen(port, () => {
+      console.log(`Backend listening on port ${port}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+}
+
 if (require.main === module) {
-  const port = process.env.PORT || 3000;
-  app.listen(port, () => {
-    console.log(`Backend listening on port ${port}`);
-  });
+  startServer().catch((error) => {});
 }
 
 module.exports = {
