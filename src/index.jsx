@@ -4,17 +4,23 @@ const express = require("express");
 const crypto = require("node:crypto");
 const {promisify} = require("node:util");
 const {connectDB} = require("./config/database");
+const {buildIndexes} = require("./models");
+const UserModel = require("./models/users");
+const Profile = require("./models/profiles");
+const Session = require("./models/session");
 const app = express();
 
 const scrypt = promisify(crypto.scrypt);
 const KEY_LENGTH = 64;
 
-const users = [];
-
-// token -> {userId, expiresAt}, currently lost on a restart
+// Sessions live in MongoDB (see models/session.js)
 const SESSION_COOKIE = "session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const sessions = new Map();
+
+// The cookie holds a random token, the database only stores its hash
+function hashToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
 
 // Generates a hash using a unique per user salt
 async function hashPassword(password) {
@@ -128,21 +134,35 @@ function publicAccount(account) {
   };
 }
 
-// Resolve the session cookie to a User
-// fall back to guest
-app.use((req, res, next) => {
+// Builds the User the rest of the app uses from the database documents. bio and avatar are kept in the separate profiles collection
+async function toAccount(userDoc) {
+  const profile = await Profile.findOne({user_id: userDoc._id});
+  return new User({
+    id: String(userDoc._id),
+    username: userDoc.username,
+    email: userDoc.email,
+    profile_picture: profile?.avatar_url ?? null,
+    bio: profile?.bio ?? null,
+  });
+}
+
+// Resolve the session cookie to a User, else fall back to guest
+app.use(async (req, res, next) => {
   req.account = new Guest();
 
   const token = getCookie(req, SESSION_COOKIE);
-  const session = token && sessions.get(token);
-  if (session) {
-    if (session.expiresAt <= Date.now()) {
-      sessions.delete(token);
-    } else {
-      const user = users.find((u) => u.id === session.userId);
-      if (user) req.account = user;
-    }
+  if (!token) return next();
+
+  const session = await Session.findOne({token_hash: hashToken(token)});
+  if (!session) return next();
+
+  if (session.expires_at <= new Date()) {
+    await Session.deleteOne({_id: session._id});
+    return next();
   }
+
+  const userDoc = await UserModel.findById(session.user_id);
+  if (userDoc) req.account = await toAccount(userDoc);
   next();
 });
 
@@ -170,36 +190,36 @@ app.post("/api/users", async (req, res) => {
 
   const normalizedUsername = username.trim();
   const normalizedEmail = email.trim().toLowerCase();
-  if (
-    users.some(
-      (existingUser) =>
-        existingUser.username === normalizedUsername ||
-        existingUser.email === normalizedEmail,
-    )
-  ) {
-    return res.status(409).json({
-      error: "Username and email must be unique.",
+  // handle the duplicate error.
+  let userDoc;
+  try {
+    userDoc = await UserModel.create({
+      username: normalizedUsername,
+      email: normalizedEmail,
+      password_hash: await hashPassword(password),
     });
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        error: "Username and email must be unique.",
+      });
+    }
+    throw error;
   }
 
-  const user = new User({
-    id: users.length + 1,
-    username: normalizedUsername,
-    email: normalizedEmail,
-    password: await hashPassword(password),
-    profile_picture,
-    bio,
-  });
+  try {
+    await Profile.create({
+      user_id: userDoc._id,
+      bio: bio ?? "",
+      avatar_url: profile_picture ?? null,
+    });
+  } catch (error) {
+    // don't leave a user without a profile behind
+    await UserModel.deleteOne({_id: userDoc._id});
+    throw error;
+  }
 
-  users.push(user);
-  return res.status(201).json({
-    id: user.id,
-    username: user.username,
-    email: user.email,
-    profile_picture: user.profile_picture,
-    bio: user.bio,
-    role: user.role,
-  });
+  return res.status(201).json(publicAccount(await toAccount(userDoc)));
 });
 
 app.post("/api/login", async (req, res) => {
@@ -219,22 +239,26 @@ app.post("/api/login", async (req, res) => {
   // Accept either username or email
   const trimmed = identifier.trim();
   const lowered = trimmed.toLowerCase();
-  const user = users.find((u) => u.username === trimmed || u.email === lowered);
+  // password_hash is excluded from queries by default, so ask for it explicitly
+  const userDoc = await UserModel.findOne({
+    $or: [{username: trimmed}, {email: lowered}],
+  }).select("+password_hash");
 
   // always run a hash comparison so a differing response time doesn't reveal that an account exists
   // use one generic error for both failure cases
   const passwordOk = await verifyPassword(
     password,
-    user ? user.password : DUMMY_HASH,
+    userDoc ? userDoc.password_hash : DUMMY_HASH,
   );
-  if (!user || !passwordOk) {
+  if (!userDoc || !passwordOk) {
     return res.status(401).json({error: "Invalid credentials."});
   }
 
   const token = crypto.randomBytes(32).toString("hex");
-  sessions.set(token, {
-    userId: user.id,
-    expiresAt: Date.now() + SESSION_TTL_MS,
+  await Session.create({
+    token_hash: hashToken(token),
+    user_id: userDoc._id,
+    expires_at: new Date(Date.now() + SESSION_TTL_MS),
   });
 
   res.cookie(SESSION_COOKIE, token, {
@@ -243,21 +267,14 @@ app.post("/api/login", async (req, res) => {
     secure: process.env.NODE_ENV === "production",
     maxAge: SESSION_TTL_MS,
   });
-  return res.json({
-    id: user.id,
-    username: user.username,
-    email: user.email,
-    profile_picture: user.profile_picture,
-    bio: user.bio,
-    role: user.role,
-  });
+  return res.json(publicAccount(await toAccount(userDoc)));
 });
 
 // deletes the current session and clears the cookie
-// should only be called when already logged out
-app.post("/api/logout", (req, res) => {
+// succeeds even if the user is already logged out
+app.post("/api/logout", async (req, res) => {
   const token = getCookie(req, SESSION_COOKIE);
-  if (token) sessions.delete(token);
+  if (token) await Session.deleteOne({token_hash: hashToken(token)});
 
   res.clearCookie(SESSION_COOKIE, {
     httpOnly: true,
@@ -267,10 +284,19 @@ app.post("/api/logout", (req, res) => {
   return res.status(204).end();
 });
 
+// Any unexpected error (for example the database being down) becomes a generic JSON 500
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({error: "Something went wrong. Please try again."});
+});
+
 async function startServer() {
   try {
     //This connects to the database and before the server starts
     await connectDB();
+
+    // Build the unique indexes (username, email, one like per user and recipe, ...) and the session TTL index
+    await buildIndexes();
 
     const port = process.env.PORT || 3000;
     app.listen(port, () => {
@@ -291,8 +317,6 @@ module.exports = {
   Guest,
   User,
   Recipes,
-  users,
-  sessions,
   SESSION_COOKIE,
   hashPassword,
   verifyPassword,
