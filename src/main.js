@@ -1,4 +1,4 @@
-//  Data
+//  Data 
 const categories = [
   {name: "Pizza", image: "src/images/pizza.jpg"},
   {name: "Pasta", image: "src/images/pasta.jpg"},
@@ -73,11 +73,11 @@ const signupError = document.getElementById("signup-error");
 async function api(path, options = {}) {
   const res = await fetch(path, {
     credentials: "same-origin",
-    headers: {"Content-Type": "application/json"},
+    headers: { "Content-Type": "application/json" },
     ...options,
   });
   const body = res.status === 204 ? null : await res.json().catch(() => null);
-  return {ok: res.ok, status: res.status, body};
+  return { ok: res.ok, status: res.status, body };
 }
 
 function renderAuth() {
@@ -87,7 +87,7 @@ function renderAuth() {
 // Restore the logged-in state from the session cookie on page load.
 async function loadAccount() {
   try {
-    const {ok, body} = await api("/api/account");
+    const { ok, body } = await api("/api/account");
     state.loggedIn = ok && body?.role === "User";
   } catch {
     state.loggedIn = false;
@@ -190,7 +190,7 @@ recipeGrid.addEventListener("click", (e) => {
 loginBtn.addEventListener("click", async () => {
   if (state.loggedIn) {
     try {
-      await api("/api/logout", {method: "POST"});
+      await api("/api/logout", { method: "POST" });
     } catch {
       // Network failure: still clear local state; the cookie expires server-side.
     }
@@ -208,9 +208,9 @@ modal.addEventListener("click", (e) => {
 // Returns an error message, or null on success (state is updated on success).
 async function login(identifier, password) {
   try {
-    const {ok, status, body} = await api("/api/login", {
+    const { ok, status, body } = await api("/api/login", {
       method: "POST",
-      body: JSON.stringify({identifier, password}),
+      body: JSON.stringify({ identifier, password }),
     });
     if (!ok) {
       return status === 401
@@ -228,7 +228,7 @@ async function login(identifier, password) {
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   showLoginError("");
-  const {identifier, password} = Object.fromEntries(new FormData(loginForm));
+  const { identifier, password } = Object.fromEntries(new FormData(loginForm));
 
   const error = await login(identifier, password);
   if (error) {
@@ -271,7 +271,7 @@ signupModal.addEventListener("click", (e) => {
 signupForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   showSignupError("");
-  const {username, email, password, confirm} = Object.fromEntries(
+  const { username, email, password, confirm } = Object.fromEntries(
     new FormData(signupForm),
   );
 
@@ -281,9 +281,9 @@ signupForm.addEventListener("submit", async (e) => {
   }
 
   try {
-    const {ok, status, body} = await api("/api/users", {
+    const { ok, status, body } = await api("/api/users", {
       method: "POST",
-      body: JSON.stringify({username, email, password}),
+      body: JSON.stringify({ username, email, password }),
     });
     if (!ok) {
       showSignupError(
@@ -324,10 +324,7 @@ function applyTheme(theme) {
 
   if (themeBtn) {
     themeBtn.textContent = dark ? "☀️" : "🌙";
-    themeBtn.setAttribute(
-      "aria-label",
-      dark ? "Switch to light mode" : "Switch to dark mode",
-    );
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
   }
 
   try {
@@ -343,12 +340,10 @@ if (themeBtn) {
     applyTheme(isDark ? "light" : "dark");
   });
 } else {
-  console.warn("No #theme-btn found – add the 🌙 button to index.html");
+  console.warn('No #theme-btn found – add the 🌙 button to index.html');
 }
 
-applyTheme(
-  document.documentElement.dataset.theme === "dark" ? "dark" : "light",
-);
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 // ---------- Start ----------
 renderCategories();
