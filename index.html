@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rooted Recipes</title>
     <link rel="stylesheet" type="text/css" href="src/styles.css" />
+    <script>
+      // Apply the saved theme before the page draws (avoids a white flash)
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="src/main.js" defer></script>
   </head>
   <body>
@@ -31,7 +39,10 @@
         aria-label="Search recipes"
       />
 
-      <button id="login-btn" class="login-btn" type="button">Login</button>
+      <div class="header-actions">
+        <button id="theme-btn" class="theme-btn" type="button" aria-label="Switch to dark mode">🌙</button>
+        <button id="login-btn" class="login-btn" type="button">Login</button>
+      </div>
     </header>
 
     <!-- Hero -->
@@ -40,11 +51,13 @@
     </section>
 
     <main class="content">
+
       <ul
         id="categories"
         class="categories"
         aria-label="Recipe categories"
       ></ul>
+
       <section id="recipes" class="recipes" aria-label="Recipes"></section>
       <p id="no-results" class="no-results" hidden>No recipes found.</p>
     </main>
@@ -59,18 +72,43 @@
           You need to be logged in to save a recipe or like it. Would you like
           to create an account?
         </p>
-        <input type="text" name="username" placeholder="Username" required />
+        <input
+          type="text"
+          name="identifier"
+          placeholder="Username or email"
+          autocomplete="username"
+          required
+        />
         <input
           type="password"
           name="password"
           placeholder="Password"
+          autocomplete="current-password"
           required
         />
+        <p id="login-error" class="login-error" role="alert" hidden></p>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" id="create-account">
             Create account
           </button>
           <button type="submit" class="btn-primary">Login</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Sign-up modal -->
+    <div id="signup-modal" class="modal" hidden>
+      <form id="signup-form" class="modal-box">
+        <button type="button" class="modal-close" aria-label="Close">&times;</button>
+        <p>Create your Rooted Recipes account.</p>
+        <input type="text" name="username" placeholder="Username" autocomplete="username" required />
+        <input type="email" name="email" placeholder="Email" autocomplete="email" required />
+        <input type="password" name="password" placeholder="Password" autocomplete="new-password" required />
+        <input type="password" name="confirm" placeholder="Confirm password" autocomplete="new-password" required />
+        <p id="signup-error" class="login-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="back-to-login">Back to login</button>
+          <button type="submit" class="btn-primary">Sign up</button>
         </div>
       </form>
     </div>
