@@ -1,9 +1,3 @@
-beforeEach(() => {
-  cy.stubApi();
-  cy.visit("/");
-  cy.wait("@account");
-});
-
 describe("Authentication (API stubbed)", () => {
   const submitLogin = (identifier: string, password: string) => {
     cy.get("#login-btn").click();
