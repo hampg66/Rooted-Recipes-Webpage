@@ -35,9 +35,15 @@ describe("Theme toggle", () => {
 
   it("saves the choice in localStorage", () => {
     cy.get("#theme-btn").click();
-    cy.window().its("localStorage").invoke("getItem", "theme").should("eq", "dark");
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "theme")
+      .should("eq", "dark");
     cy.get("#theme-btn").click();
-    cy.window().its("localStorage").invoke("getItem", "theme").should("eq", "light");
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "theme")
+      .should("eq", "light");
   });
 
   it("remembers dark mode after a reload", () => {
