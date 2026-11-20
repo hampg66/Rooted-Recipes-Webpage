@@ -1,12 +1,16 @@
 const mongoose = require("mongoose");
 
-async function connectDB() {
+async function connectDB(uri = process.env.MONGODB_URI) {
+  if (typeof uri !== "string" || !uri) {
+    throw new Error("MONGODB_URI is not configured");
+  }
+
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await mongoose.connect(uri);
     console.log("MongoDB connected");
   } catch (err) {
     console.error("Error connecting to MongoDB:", err.message);
-    process.exit(1);
+    throw err;
   }
 }
 

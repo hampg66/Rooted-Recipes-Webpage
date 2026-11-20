@@ -27,3 +27,5 @@ node_modules/
 *.md
 
 .env
+
+.dev.vars*

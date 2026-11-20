@@ -1,5 +1,3 @@
-require("dotenv").config();
-
 const express = require("express");
 const crypto = require("node:crypto");
 const {promisify} = require("node:util");
@@ -292,6 +290,8 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
   try {
+    // Load local .env values only when starting the local Express server.
+    require("dotenv").config();
     //This connects to the database and before the server starts
     await connectDB();
 
