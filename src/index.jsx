@@ -1,5 +1,3 @@
-require("dotenv").config();
-
 const express = require("express");
 const crypto = require("node:crypto");
 const {promisify} = require("node:util");
@@ -96,11 +94,13 @@ class Recipes {
   }
 }
 
-// dummy hash of a throwaway password, used to equalise login timing when the account doesn't exist
-let DUMMY_HASH = "";
-hashPassword(crypto.randomBytes(16).toString("hex")).then((h) => {
-  DUMMY_HASH = h;
-});
+// Dummy hash used to equalise login timing when the account doesn't exist.
+// Created so no crypto runs in global scope (required on Cloudflare Workers).
+let dummyHashPromise;
+function getDummyHash() {
+  dummyHashPromise ??= hashPassword(crypto.randomBytes(16).toString("hex"));
+  return dummyHashPromise;
+}
 
 app.use(express.json());
 // Reads a single cookie value from the Cookie header
@@ -248,7 +248,7 @@ app.post("/api/login", async (req, res) => {
   // use one generic error for both failure cases
   const passwordOk = await verifyPassword(
     password,
-    userDoc ? userDoc.password_hash : DUMMY_HASH,
+    userDoc ? userDoc.password_hash : await getDummyHash(),
   );
   if (!userDoc || !passwordOk) {
     return res.status(401).json({error: "Invalid credentials."});
@@ -292,6 +292,8 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
   try {
+    // Load local .env values only when starting the local Express server.
+    require("dotenv").config();
     //This connects to the database and before the server starts
     await connectDB();
 
