@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Public Profile - Rooted Recipes</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body class="form-page">
+    <div class="top-bar"></div>
+
+    <div class="form-header">
+      <h1 class="page-pill">Public profile</h1>
+      <a href="index.html" class="back-link">Back</a>
+    </div>
+
+    <form id="profile-form" class="form-layout">
+      <div class="pic-col">
+        <h2>Profile picture</h2>
+        <label for="pic-input" id="pic-circle" class="pic-circle">Profile<br />picture</label>
+        <input type="file" id="pic-input" accept="image/*" hidden />
+      </div>
+
+      <div class="fields">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" />
+
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" />
+
+        <label for="bio">Bio</label>
+        <textarea id="bio" name="bio" rows="4" placeholder="Let everyone know who you are"></textarea>
+
+        <label for="food">Favourite food</label>
+        <input type="text" id="food" name="food" placeholder="What do you like to eat?" />
+
+        <div class="form-buttons">
+          <p id="message" class="form-message"></p>
+          <button type="submit" class="btn-green">Update profile</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="bottom-strip"></div>
+
+    <script src="src/profile.js"></script>
+  </body>
+</html>

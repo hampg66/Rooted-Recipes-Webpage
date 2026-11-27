@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Recipe - Rooted Recipes</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body class="form-page">
+    <div class="top-bar"></div>
+
+    <div class="form-header">
+      <h1 class="page-pill">Add Recipe</h1>
+      <a href="index.html" class="back-link">Back</a>
+    </div>
+
+    <form id="recipe-form" class="form-layout">
+      <div class="pic-col">
+        <h2>Recipe Picture</h2>
+        <label for="pic-input" id="pic-box" class="pic-box">Add image</label>
+        <input type="file" id="pic-input" accept="image/*" hidden />
+      </div>
+
+      <div class="fields">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" required />
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="2"></textarea>
+
+        <div class="three-cols">
+          <div>
+            <label for="prep">Prep Time</label>
+            <input type="text" id="prep" name="prep" placeholder="Minutes" />
+          </div>
+          <div>
+            <label for="cook">Cook Time</label>
+            <input type="text" id="cook" name="cook" placeholder="Minutes" />
+          </div>
+          <div>
+            <label for="servings">Servings</label>
+            <input type="number" id="servings" name="servings" min="1" />
+          </div>
+        </div>
+
+        <div class="two-cols">
+          <div>
+            <label for="ingredients">Ingredients</label>
+            <textarea id="ingredients" name="ingredients" rows="5" placeholder="What are the ingredients?"></textarea>
+          </div>
+          <div>
+            <label for="instructions">Instructions</label>
+            <textarea id="instructions" name="instructions" rows="5" placeholder="What are the instructions?"></textarea>
+          </div>
+        </div>
+
+        <div class="form-buttons">
+          <p id="message" class="form-message"></p>
+          <button type="submit" value="private" class="btn-grey">Add Privately</button>
+          <button type="submit" value="public" class="btn-green">Add Publicly</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="bottom-strip"></div>
+
+    <script src="src/add-recipe.js"></script>
+  </body>
+</html>

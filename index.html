@@ -4,67 +4,44 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rooted Recipes</title>
-    <link rel="stylesheet" type="text/css" href="src/styles.css" />
-    <script>
-      // Apply the saved theme before the page draws (avoids a white flash)
-      try {
-        if (localStorage.getItem("theme") === "dark") {
-          document.documentElement.dataset.theme = "dark";
-        }
-      } catch (e) {}
-    </script>
-    <script type="module" src="src/main.js" defer></script>
+    <link rel="stylesheet" href="src/styles.css" />
   </head>
-  <body>
-    <div class="top-strip"></div>
+  <body id="home">
+    <div class="top-bar"></div>
 
-    <!-- Header -->
-    <header class="site-header">
-      <a href="/" class="brand">
-        <img src="src/images/logo.png" alt="Rooted Recipes logo" class="brand-logo" />
-        <span class="brand-name">Rooted <span class="brand-accent">Recipes</span></span>
-      </a>
-
-      <input
-        id="search"
-        class="search"
-        type="search"
-        placeholder="Search"
-        aria-label="Search recipes"
-      />
-
-      <div class="header-actions">
-        <button id="theme-btn" class="theme-btn" type="button" aria-label="Switch to dark mode">🌙</button>
-        <button id="login-btn" class="login-btn" type="button">Login</button>
-      </div>
+    <header>
+      <a href="index.html" class="logo">Rooted <span>Recipes</span></a>
+      <input type="text" id="search" placeholder="Search" />
+            <nav>
+        <button id="login-btn">Login</button>
+        <button id="logout-btn" class="logged-in-only">Logout</button>
+        <a href="add-recipe.html" class="logged-in-only">My Recipes</a>
+        <a href="profile.html" class="logged-in-only">Profile</a>
+        <a href="likes.html" class="logged-in-only">Likes</a>
+        <a href="favourites.html" class="logged-in-only">Favourites</a>
+        <button id="theme-btn">🌙</button>
+      </nav>
     </header>
 
-    <!-- Hero -->
-    <section class="hero">
+    <div class="hero">
       <h1>WELCOME</h1>
-    </section>
+    </div>
 
-    <main class="content">
-      <!-- Categories -->
-      <ul id="categories" class="categories" aria-label="Recipe categories"></ul>
+    <div class="container">
+      <div id="categories" class="categories"></div>
+      <div id="recipes" class="recipes"></div>
+    </div>
 
-      <!-- Recipe cards -->
-      <section id="recipes" class="recipes" aria-label="Recipes"></section>
-      <p id="no-results" class="no-results" hidden>No recipes found.</p>
-    </main>
-
-    <!-- Login modal -->
-    <div id="login-modal" class="modal" hidden>
-      <form id="login-form" class="modal-box">
-        <button type="button" class="modal-close" aria-label="Close">&times;</button>
-        <p>You need to be logged in to save a recipe or like it. Would you like to create an account?</p>
-        <input type="text" name="username" placeholder="Username" required />
-        <input type="password" name="password" placeholder="Password" required />
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" id="create-account">Create account</button>
-          <button type="submit" class="btn-primary">Login</button>
-        </div>
+    <div id="login-popup" class="popup">
+      <form id="login-form" class="popup-box">
+        <span id="close-popup" class="close">&times;</span>
+        <p>You need to be logged in to like or save a recipe.</p>
+        <input type="text" placeholder="Username" required />
+        <input type="password" placeholder="Password" required />
+        <button type="submit">Login</button>
       </form>
     </div>
+
+    <script src="src/main.js"></script>
   </body>
 </html>

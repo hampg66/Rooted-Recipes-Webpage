@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe - Rooted Recipes</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body id="recipe-page">
+    <div class="top-bar"></div>
+
+    <header>
+      <a href="index.html" class="logo">Rooted <span>Recipes</span></a>
+      <input type="text" id="search" placeholder="Search" />
+      <nav>
+        <button id="login-btn">Login</button>
+        <button id="logout-btn" class="logged-in-only">Logout</button>
+        <a href="add-recipe.html" class="logged-in-only">My Recipes</a>
+        <a href="profile.html" class="logged-in-only">Profile</a>
+        <a href="likes.html" class="logged-in-only">Likes</a>
+        <a href="favourites.html" class="logged-in-only">Favourites</a>
+        <button id="theme-btn">🌙</button>
+      </nav>
+    </header>
+
+    <div class="container">
+      <div class="recipe-panel">
+        <h1 id="recipe-name" class="recipe-name"></h1>
+
+        <div class="recipe-layout">
+          <div class="green-box">
+            <h2>Ingredient List</h2>
+            <ul id="ingredients" class="ingredients"></ul>
+          </div>
+
+          <div class="recipe-pic">
+            <img id="recipe-img" alt="" />
+          </div>
+
+          <div class="green-box">
+            <h2>Instructions</h2>
+            <ol id="instructions" class="instructions"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>&copy; 2026 Rooted Recipes . Apache 2.0 licence</footer>
+
+    <script src="src/recipe.js"></script>
+  </body>
+</html>
