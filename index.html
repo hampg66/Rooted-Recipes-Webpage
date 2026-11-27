@@ -15,7 +15,7 @@
     </script>
     <script type="module" src="src/main.js" defer></script>
   </head>
-  <body>
+  <body data-page="home">
     <div class="top-strip"></div>
 
     <!-- Header -->
@@ -40,6 +40,12 @@
       />
 
       <div class="header-actions">
+        <nav class="site-nav" aria-label="Account">
+          <a href="add-recipe.html" class="logged-in-only" hidden>Add Recipe</a>
+          <a href="profile.html" class="logged-in-only" hidden>Profile</a>
+          <a href="likes.html" class="logged-in-only" hidden>Likes</a>
+          <a href="favourites.html" class="logged-in-only" hidden>Favourites</a>
+        </nav>
         <button
           id="theme-btn"
           class="theme-btn"

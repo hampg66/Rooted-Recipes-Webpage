@@ -1,54 +1,27 @@
-//  Data
-const categories = [
-  {name: "Pizza", image: "src/images/pizza.jpg"},
-  {name: "Pasta", image: "src/images/pasta.jpg"},
-  {name: "Beef", image: "src/images/beef.jpg"},
-  {name: "Fish", image: "src/images/fish.jpg"},
-  {name: "Vegetarian", image: "src/images/vegetarian.jpg"},
-  {name: "Vegan", image: "src/images/vegan.jpg"},
-  {name: "Desserts", image: "src/images/desserts.jpg"},
-];
+// used by index.html, likes.html and favourites.html
+import {categories, recipes} from "./data.js";
+import {
+  api,
+  hideBrokenImages,
+  isLoggedIn,
+  loadSet,
+  logout,
+  renderHeader,
+  requireLogin,
+  saveSet,
+  setupTheme,
+} from "./common.js";
 
-const recipes = [
-  {
-    id: 1,
-    title: "Cheesy Spaghetti",
-    category: "Pasta",
-    image: "src/images/cheesy-spaghetti.jpg",
-  },
-  {
-    id: 2,
-    title: "Crispy Sushi Roll",
-    category: "Fish",
-    image: "src/images/sushi-roll.jpg",
-  },
-  {
-    id: 3,
-    title: "Chicken Wrap",
-    category: "Beef",
-    image: "src/images/chicken-wrap.jpg",
-  },
-  {
-    id: 4,
-    title: "Chicken Korma",
-    category: "Vegetarian",
-    image: "src/images/chicken-korma.jpg",
-  },
-  {
-    id: 5,
-    title: "Salmon and Rice",
-    category: "Fish",
-    image: "src/images/salmon-rice.jpg",
-  },
-];
+// which page we're on, set with data-page on <body>
+const page = document.body.dataset.page ?? "home";
 
 // ---------- State ----------
 const state = {
   loggedIn: false,
   search: "",
   category: null,
-  liked: new Set(),
-  saved: new Set(),
+  liked: loadSet("likes"),
+  saved: loadSet("favourites"),
 };
 
 // ---------- Icons ----------
@@ -56,12 +29,12 @@ const heartIcon = `<svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 21s-7.
 const bookmarkIcon = `<svg viewBox="0 0 24 24" stroke-width="2"><path d="M6 2h12v20l-6-5-6 5z"/></svg>`;
 
 // ---------- Elements ----------
+// categories and the login/sign-up popups are only on the home page
 const categoryList = document.getElementById("categories");
 const recipeGrid = document.getElementById("recipes");
 const noResults = document.getElementById("no-results");
 const searchInput = document.getElementById("search");
 const loginBtn = document.getElementById("login-btn");
-const themeBtn = document.getElementById("theme-btn");
 const modal = document.getElementById("login-modal");
 const loginForm = document.getElementById("login-form");
 const loginError = document.getElementById("login-error");
@@ -69,30 +42,14 @@ const signupModal = document.getElementById("signup-modal");
 const signupForm = document.getElementById("signup-form");
 const signupError = document.getElementById("signup-error");
 
-// ---------- API ----------
-async function api(path, options = {}) {
-  const res = await fetch(path, {
-    credentials: "same-origin",
-    headers: {"Content-Type": "application/json"},
-    ...options,
-  });
-  const body = res.status === 204 ? null : await res.json().catch(() => null);
-  return {ok: res.ok, status: res.status, body};
+function setLoggedIn(loggedIn) {
+  state.loggedIn = loggedIn;
+  renderHeader(loggedIn);
 }
 
-function renderAuth() {
-  loginBtn.textContent = state.loggedIn ? "Logout" : "Login";
-}
-
-// Restore the logged-in state from the session cookie on page load.
+// check if the user is already logged in
 async function loadAccount() {
-  try {
-    const {ok, body} = await api("/api/account");
-    state.loggedIn = ok && body?.role === "User";
-  } catch {
-    state.loggedIn = false;
-  }
-  renderAuth();
+  setLoggedIn(await isLoggedIn());
 }
 
 function showLoginError(message) {
@@ -102,6 +59,7 @@ function showLoginError(message) {
 
 // ---------- Rendering ----------
 function renderCategories() {
+  if (!categoryList) return;
   categoryList.innerHTML = categories
     .map(
       (c) => `
@@ -120,17 +78,21 @@ function renderRecipes() {
   const visible = recipes.filter(
     (r) =>
       r.title.toLowerCase().includes(term) &&
-      (!state.category || r.category === state.category),
+      (!state.category || r.category === state.category) &&
+      (page !== "likes" || state.liked.has(r.id)) &&
+      (page !== "favourites" || state.saved.has(r.id)),
   );
 
   recipeGrid.innerHTML = visible
     .map(
       (r) => `
       <article class="card" data-id="${r.id}">
-        <img src="${r.image}" alt="${r.title}" />
+        <a href="recipe.html?id=${r.id}" class="card-link">
+          <img src="${r.image}" alt="${r.title}" />
+          <h3>${r.title}</h3>
+        </a>
         <button class="icon-btn bookmark ${state.saved.has(r.id) ? "on" : ""}" data-action="save" aria-label="Save recipe">${bookmarkIcon}</button>
         <button class="icon-btn heart ${state.liked.has(r.id) ? "on" : ""}" data-action="like" aria-label="Like recipe">${heartIcon}</button>
-        <h3>${r.title}</h3>
       </article>`,
     )
     .join("");
@@ -140,7 +102,8 @@ function renderRecipes() {
 
 // ---------- Modal ----------
 function openModal() {
-  modal.hidden = false;
+  if (modal) modal.hidden = false;
+  else window.location.href = "index.html"; // login popup is on the home page
 }
 
 function closeModal() {
@@ -150,11 +113,11 @@ function closeModal() {
 }
 
 // ---------- Events ----------
-categoryList.addEventListener("click", (e) => {
+categoryList?.addEventListener("click", (e) => {
   const btn = e.target.closest(".category");
   if (!btn) return;
   const name = btn.dataset.category;
-  state.category = state.category === name ? null : name; // click again to clear
+  state.category = state.category === name ? null : name; // clicking again clears it
   renderCategories();
   renderRecipes();
 });
@@ -165,47 +128,35 @@ searchInput.addEventListener("input", (e) => {
 });
 
 recipeGrid.addEventListener("click", (e) => {
-  const card = e.target.closest(".card");
-  if (!card) return;
-  const id = Number(card.dataset.id);
-  const action = e.target.closest(".icon-btn")?.dataset.action;
-
-  if (!action) {
-    // TODO: link to the recipe detail page (slide 4 in Figma)
-    console.log("Open recipe", id);
-    return;
-  }
+  const btn = e.target.closest(".icon-btn");
+  if (!btn) return; // the card itself is a link
+  const id = Number(btn.closest(".card").dataset.id);
 
   if (!state.loggedIn) {
     openModal();
     return;
   }
 
-  const set = action === "like" ? state.liked : state.saved;
+  const like = btn.dataset.action === "like";
+  const set = like ? state.liked : state.saved;
   if (set.has(id)) set.delete(id);
   else set.add(id);
+  saveSet(like ? "likes" : "favourites", set);
   renderRecipes();
 });
 
 loginBtn.addEventListener("click", async () => {
   if (state.loggedIn) {
-    try {
-      await api("/api/logout", {method: "POST"});
-    } catch {
-      // Network failure: still clear local state; the cookie expires server-side.
-    }
-    state.loggedIn = false;
-    renderAuth();
+    await logout();
+    setLoggedIn(false);
+    // likes/favourites need you to be logged in
+    if (page !== "home") window.location.href = "index.html";
   } else {
     openModal();
   }
 });
 
-modal.addEventListener("click", (e) => {
-  if (e.target === modal || e.target.closest(".modal-close")) closeModal();
-});
-
-// Returns an error message, or null on success (state is updated on success).
+// returns an error message, or null if it worked
 async function login(identifier, password) {
   try {
     const {ok, status, body} = await api("/api/login", {
@@ -220,23 +171,28 @@ async function login(identifier, password) {
   } catch {
     return "Could not reach the server. Please try again later.";
   }
-  state.loggedIn = true;
-  renderAuth();
+  setLoggedIn(true);
   return null;
 }
 
-loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  showLoginError("");
-  const {identifier, password} = Object.fromEntries(new FormData(loginForm));
+function setupLoginModal() {
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal || e.target.closest(".modal-close")) closeModal();
+  });
 
-  const error = await login(identifier, password);
-  if (error) {
-    showLoginError(error);
-    return;
-  }
-  closeModal();
-});
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    showLoginError("");
+    const {identifier, password} = Object.fromEntries(new FormData(loginForm));
+
+    const error = await login(identifier, password);
+    if (error) {
+      showLoginError(error);
+      return;
+    }
+    closeModal();
+  });
+}
 
 // ---------- Sign-up ----------
 function showSignupError(message) {
@@ -255,102 +211,72 @@ function closeSignup() {
   showSignupError("");
 }
 
-document.getElementById("create-account").addEventListener("click", openSignup);
+function setupSignupModal() {
+  document
+    .getElementById("create-account")
+    .addEventListener("click", openSignup);
 
-document.getElementById("back-to-login").addEventListener("click", () => {
-  closeSignup();
-  openModal();
-});
-
-signupModal.addEventListener("click", (e) => {
-  if (e.target === signupModal || e.target.closest(".modal-close")) {
+  document.getElementById("back-to-login").addEventListener("click", () => {
     closeSignup();
-  }
-});
+    openModal();
+  });
 
-signupForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  showSignupError("");
-  const {username, email, password, confirm} = Object.fromEntries(
-    new FormData(signupForm),
-  );
+  signupModal.addEventListener("click", (e) => {
+    if (e.target === signupModal || e.target.closest(".modal-close")) {
+      closeSignup();
+    }
+  });
 
-  if (password !== confirm) {
-    showSignupError("Passwords do not match.");
-    return;
-  }
+  signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    showSignupError("");
+    const {username, email, password, confirm} = Object.fromEntries(
+      new FormData(signupForm),
+    );
 
-  try {
-    const {ok, status, body} = await api("/api/users", {
-      method: "POST",
-      body: JSON.stringify({username, email, password}),
-    });
-    if (!ok) {
-      showSignupError(
-        status === 409
-          ? "That username or email is already in use."
-          : (body?.error ?? "Could not create the account."),
-      );
+    if (password !== confirm) {
+      showSignupError("Passwords do not match.");
       return;
     }
-  } catch {
-    showSignupError("Could not reach the server. Please try again later.");
-    return;
-  }
 
-  // Account created: log the new user straight in.
-  const error = await login(username, password);
-  if (error) {
-    showSignupError(`Account created, but automatic login failed. ${error}`);
-    return;
-  }
-  closeSignup();
-});
+    try {
+      const {ok, status, body} = await api("/api/users", {
+        method: "POST",
+        body: JSON.stringify({username, email, password}),
+      });
+      if (!ok) {
+        showSignupError(
+          status === 409
+            ? "That username or email is already in use."
+            : (body?.error ?? "Could not create the account."),
+        );
+        return;
+      }
+    } catch {
+      showSignupError("Could not reach the server. Please try again later.");
+      return;
+    }
 
-// Hide broken images until the real files are added
-document.addEventListener(
-  "error",
-  (e) => {
-    if (e.target.tagName === "IMG") e.target.style.visibility = "hidden";
-  },
-  true,
-);
-
-// ---------- Dark / light mode ----------
-function applyTheme(theme) {
-  const dark = theme === "dark";
-  if (dark) document.documentElement.dataset.theme = "dark";
-  else delete document.documentElement.dataset.theme;
-
-  if (themeBtn) {
-    themeBtn.textContent = dark ? "☀️" : "🌙";
-    themeBtn.setAttribute(
-      "aria-label",
-      dark ? "Switch to light mode" : "Switch to dark mode",
-    );
-  }
-
-  try {
-    localStorage.setItem("theme", theme);
-  } catch {
-    // storage blocked – theme just won't be remembered
-  }
-}
-
-if (themeBtn) {
-  themeBtn.addEventListener("click", () => {
-    const isDark = document.documentElement.dataset.theme === "dark";
-    applyTheme(isDark ? "light" : "dark");
+    // log them in straight after signing up
+    const error = await login(username, password);
+    if (error) {
+      showSignupError(`Account created, but automatic login failed. ${error}`);
+      return;
+    }
+    closeSignup();
   });
-} else {
-  console.warn("No #theme-btn found – add the 🌙 button to index.html");
 }
-
-applyTheme(
-  document.documentElement.dataset.theme === "dark" ? "dark" : "light",
-);
 
 // ---------- Start ----------
+hideBrokenImages();
+setupTheme();
+if (modal) setupLoginModal();
+if (signupModal) setupSignupModal();
 renderCategories();
 renderRecipes();
-loadAccount();
+
+if (page === "home") {
+  loadAccount();
+} else {
+  requireLogin().then((ok) => ok && setLoggedIn(true));
+}

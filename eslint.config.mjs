@@ -17,4 +17,19 @@ export default [
       },
     },
   },
+  {
+    // front-end files use import/export, the back end uses require
+    files: [
+      "src/main.js",
+      "src/common.js",
+      "src/data.js",
+      "src/recipe.js",
+      "src/profile.js",
+      "src/add-recipe.js",
+    ],
+    languageOptions: {
+      sourceType: "module",
+      globals: globals.browser,
+    },
+  },
 ];

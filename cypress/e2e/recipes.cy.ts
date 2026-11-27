@@ -4,12 +4,14 @@ const recipeTitles = [
   "Chicken Wrap",
   "Chicken Korma",
   "Salmon and Rice",
+  "Eclairs",
+  "Chickpea Salad",
 ];
 
 const categoryNames = [
   "Pizza",
   "Pasta",
-  "Beef",
+  "Chicken",
   "Fish",
   "Vegetarian",
   "Vegan",
@@ -64,7 +66,7 @@ describe("Recipes and categories", () => {
   });
 
   describe("empty categories", () => {
-    ["Pizza", "Vegan", "Desserts"].forEach((name) => {
+    ["Pizza", "Vegetarian"].forEach((name) => {
       it(`shows the empty message for ${name}, which has no recipes`, () => {
         cy.get(`[data-category="${name}"]`).click();
         cy.get(".card").should("have.length", 0);
@@ -79,7 +81,7 @@ describe("Recipes and categories", () => {
       cy.get("#no-results").should("be.visible");
       cy.get('[data-category="Pizza"]').click();
       cy.get("#no-results").should("not.be.visible");
-      cy.get(".card").should("have.length", 5);
+      cy.get(".card").should("have.length", 7);
     });
   });
 
@@ -159,22 +161,18 @@ describe("Recipes and categories", () => {
   // The card click is a placeholder for the recipe detail page
   // (TODO in main.js), so this only checks the current behaviour.
   describe("opening a recipe", () => {
-    beforeEach(() => {
-      cy.window().then((win) => {
-        cy.spy(win.console, "log").as("consoleLog");
-      });
-    });
-
-    it("logs the recipe id when the card is clicked", () => {
+    it("opens the recipe page when the card is clicked", () => {
       cy.get(".card h3").first().click();
-      cy.get("@consoleLog").should("be.calledWith", "Open recipe", 1);
+      cy.location("pathname").should("match", /\/recipe(\.html)?$/);
+      cy.location("search").should("eq", "?id=1");
+      cy.get("#recipe-name").should("have.text", "Cheesy Spaghetti");
     });
 
     it("does not open the recipe when like or save is clicked", () => {
       cy.login();
       likeBtn(0).click();
       saveBtn(0).click();
-      cy.get("@consoleLog").should("not.be.called");
+      cy.location("pathname").should("eq", "/");
     });
   });
 

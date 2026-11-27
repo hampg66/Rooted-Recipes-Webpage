@@ -50,7 +50,8 @@ describe("Rooted Recipes interactions", () => {
   describe("recipe cards", () => {
     it("does not ask a guest to log in when the card itself is clicked", () => {
       cy.get(".card h3").first().click();
-      cy.get("#login-modal").should("not.be.visible");
+      cy.location("pathname").should("match", /\/recipe(\.html)?$/);
+      cy.get("#login-modal").should("not.exist");
     });
 
     it("keeps a like when the list is filtered and then cleared", () => {

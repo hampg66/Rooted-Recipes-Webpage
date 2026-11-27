@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe - Rooted Recipes</title>
+    <link rel="stylesheet" type="text/css" href="src/styles.css" />
+    <script>
+      // Apply the saved theme before the page draws (avoids a white flash)
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    </script>
+    <script type="module" src="src/recipe.js" defer></script>
+  </head>
+  <body data-page="recipe">
+    <div class="top-strip"></div>
+
+    <!-- Header -->
+    <header class="site-header">
+      <a href="/" class="brand">
+        <img
+          src="src/images/logo.png"
+          alt="Rooted Recipes logo"
+          class="brand-logo"
+        />
+        <span class="brand-name"
+          >Rooted <span class="brand-accent">Recipes</span></span
+        >
+      </a>
+
+      <input
+        id="search"
+        class="search"
+        type="search"
+        placeholder="Search"
+        aria-label="Search recipes"
+      />
+
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Account">
+          <a href="add-recipe.html" class="logged-in-only" hidden>Add Recipe</a>
+          <a href="profile.html" class="logged-in-only" hidden>Profile</a>
+          <a href="likes.html" class="logged-in-only" hidden>Likes</a>
+          <a href="favourites.html" class="logged-in-only" hidden>Favourites</a>
+        </nav>
+        <button
+          id="theme-btn"
+          class="theme-btn"
+          type="button"
+          aria-label="Switch to dark mode"
+        >
+          🌙
+        </button>
+        <button id="login-btn" class="login-btn" type="button">Login</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="recipe-panel">
+        <h1 id="recipe-name" class="recipe-name"></h1>
+
+        <div class="recipe-layout">
+          <div class="green-box">
+            <h2>Ingredient List</h2>
+            <ul id="ingredients" class="ingredients"></ul>
+          </div>
+
+          <div class="recipe-pic">
+            <img id="recipe-img" alt="" />
+          </div>
+
+          <div class="green-box">
+            <h2>Instructions</h2>
+            <ol id="instructions" class="instructions"></ol>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>&copy; 2026 Rooted Recipes · Apache 2.0 licence</footer>
+  </body>
+</html>

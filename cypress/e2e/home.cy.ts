@@ -10,7 +10,7 @@ describe("Rooted Recipes home page", () => {
       cy.title().should("eq", "Rooted Recipes");
       cy.get("h1").should("contain.text", "WELCOME");
       cy.get(".category").should("have.length", 7);
-      cy.get(".card").should("have.length", 5);
+      cy.get(".card").should("have.length", 7);
       cy.get("#login-btn").should("have.text", "Login");
     });
   });
@@ -28,7 +28,7 @@ describe("Rooted Recipes home page", () => {
       cy.get("#no-results").should("be.visible");
 
       cy.get("#search").clear();
-      cy.get(".card").should("have.length", 5);
+      cy.get(".card").should("have.length", 7);
       cy.get("#no-results").should("not.be.visible");
     });
   });
@@ -40,7 +40,7 @@ describe("Rooted Recipes home page", () => {
       cy.get(".card").should("have.length", 2);
 
       cy.get('[data-category="Fish"]').click();
-      cy.get(".card").should("have.length", 5);
+      cy.get(".card").should("have.length", 7);
     });
 
     it("combines with the search box", () => {
