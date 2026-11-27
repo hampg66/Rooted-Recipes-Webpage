@@ -1,4 +1,4 @@
-// Code shared by every page: API calls, the logged-in state, the header and dark mode.
+// shared helpers used by all the pages
 
 export async function api(path, options = {}) {
   const res = await fetch(path, {
@@ -10,7 +10,7 @@ export async function api(path, options = {}) {
   return {ok: res.ok, status: res.status, body};
 }
 
-// Asks the server whether the session cookie belongs to a logged-in user.
+// check with the server if we're logged in
 export async function isLoggedIn() {
   try {
     const {ok, body} = await api("/api/account");
@@ -24,11 +24,11 @@ export async function logout() {
   try {
     await api("/api/logout", {method: "POST"});
   } catch {
-    // Network failure: the cookie still expires server-side.
+    // ignore errors here
   }
 }
 
-// For pages only a logged-in user may see: sends guests back to the home page.
+// send guests back to the home page
 export async function requireLogin() {
   if (await isLoggedIn()) return true;
   alert("Please log in first");
@@ -36,7 +36,7 @@ export async function requireLogin() {
   return false;
 }
 
-// Shows the Login/Logout label and the links that only make sense when logged in.
+// update the login button and show/hide the account links
 export function renderHeader(loggedIn) {
   const loginBtn = document.getElementById("login-btn");
   if (loginBtn) loginBtn.textContent = loggedIn ? "Logout" : "Login";
@@ -46,7 +46,7 @@ export function renderHeader(loggedIn) {
 }
 
 // ---------- Likes and favourites ----------
-// TODO: store these through the API (the Like and Favourite models exist, the routes do not yet).
+// TODO: save these to the database once we have API routes for them
 export function loadSet(key) {
   try {
     const ids = JSON.parse(localStorage.getItem(key));
@@ -60,12 +60,12 @@ export function saveSet(key, set) {
   try {
     localStorage.setItem(key, JSON.stringify([...set]));
   } catch {
-    // storage blocked: the choice just won't be remembered
+    // localStorage might be blocked
   }
 }
 
 // ---------- Dark / light mode ----------
-// Each page's <head> applies the saved theme before drawing; this wires up the button.
+// the saved theme is applied in each page's <head>, this just sets up the button
 export function applyTheme(theme) {
   const dark = theme === "dark";
   if (dark) document.documentElement.dataset.theme = "dark";
@@ -83,7 +83,7 @@ export function applyTheme(theme) {
   try {
     localStorage.setItem("theme", theme);
   } catch {
-    // storage blocked: theme just won't be remembered
+    // localStorage might be blocked
   }
 }
 
@@ -98,7 +98,7 @@ export function setupTheme() {
   );
 }
 
-// Hide broken images until the real files are added
+// hide images that fail to load (we don't have all the images yet)
 export function hideBrokenImages() {
   document.addEventListener(
     "error",

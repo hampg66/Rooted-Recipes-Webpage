@@ -1,7 +1,7 @@
 import {resolve} from "node:path";
 import {defineConfig} from "vite";
 
-// Every HTML page has to be listed, otherwise `vite build` only bundles index.html
+// vite only builds index.html unless the other pages are listed here
 const pages = [
   "index",
   "recipe",
@@ -22,7 +22,7 @@ export default defineConfig({
       ),
     },
   },
-  // during development the forward API calls to the Express back end (npm run server)
+  // in dev, send /api requests to the Express server (npm run server)
   server: {
     proxy: {
       "/api": "http://localhost:3000",

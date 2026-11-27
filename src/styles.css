@@ -380,7 +380,7 @@ body {
   display: none;
 }
 
-/* Whole card is a link to the recipe page; the like/save buttons sit on top */
+/* the card is a link, like/save buttons go on top */
 .card-link {
   display: block;
   color: inherit;

@@ -1,4 +1,4 @@
-// Recipe listing pages: home (index.html), likes.html and favourites.html.
+// used by index.html, likes.html and favourites.html
 import {categories, recipes} from "./data.js";
 import {
   api,
@@ -12,7 +12,7 @@ import {
   setupTheme,
 } from "./common.js";
 
-// "home", "likes" or "favourites" (from <body data-page>)
+// which page we're on, set with data-page on <body>
 const page = document.body.dataset.page ?? "home";
 
 // ---------- State ----------
@@ -29,7 +29,7 @@ const heartIcon = `<svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 21s-7.
 const bookmarkIcon = `<svg viewBox="0 0 24 24" stroke-width="2"><path d="M6 2h12v20l-6-5-6 5z"/></svg>`;
 
 // ---------- Elements ----------
-// The categories and the login/sign-up modals only exist on the home page.
+// categories and the login/sign-up popups are only on the home page
 const categoryList = document.getElementById("categories");
 const recipeGrid = document.getElementById("recipes");
 const noResults = document.getElementById("no-results");
@@ -47,7 +47,7 @@ function setLoggedIn(loggedIn) {
   renderHeader(loggedIn);
 }
 
-// Restore the logged-in state from the session cookie on page load.
+// check if the user is already logged in
 async function loadAccount() {
   setLoggedIn(await isLoggedIn());
 }
@@ -103,7 +103,7 @@ function renderRecipes() {
 // ---------- Modal ----------
 function openModal() {
   if (modal) modal.hidden = false;
-  else window.location.href = "index.html"; // log in from the home page
+  else window.location.href = "index.html"; // login popup is on the home page
 }
 
 function closeModal() {
@@ -117,7 +117,7 @@ categoryList?.addEventListener("click", (e) => {
   const btn = e.target.closest(".category");
   if (!btn) return;
   const name = btn.dataset.category;
-  state.category = state.category === name ? null : name; // click again to clear
+  state.category = state.category === name ? null : name; // clicking again clears it
   renderCategories();
   renderRecipes();
 });
@@ -129,7 +129,7 @@ searchInput.addEventListener("input", (e) => {
 
 recipeGrid.addEventListener("click", (e) => {
   const btn = e.target.closest(".icon-btn");
-  if (!btn) return; // the rest of the card is a link to the recipe page
+  if (!btn) return; // the card itself is a link
   const id = Number(btn.closest(".card").dataset.id);
 
   if (!state.loggedIn) {
@@ -149,14 +149,14 @@ loginBtn.addEventListener("click", async () => {
   if (state.loggedIn) {
     await logout();
     setLoggedIn(false);
-    // The likes and favourites pages are for logged-in users only
+    // likes/favourites need you to be logged in
     if (page !== "home") window.location.href = "index.html";
   } else {
     openModal();
   }
 });
 
-// Returns an error message, or null on success (state is updated on success).
+// returns an error message, or null if it worked
 async function login(identifier, password) {
   try {
     const {ok, status, body} = await api("/api/login", {
@@ -257,7 +257,7 @@ function setupSignupModal() {
       return;
     }
 
-    // Account created: log the new user straight in.
+    // log them in straight after signing up
     const error = await login(username, password);
     if (error) {
       showSignupError(`Account created, but automatic login failed. ${error}`);

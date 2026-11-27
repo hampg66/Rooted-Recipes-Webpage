@@ -1,4 +1,4 @@
-// Recipe detail page (recipe.html?id=N).
+// recipe page, e.g. recipe.html?id=1
 import {recipes} from "./data.js";
 import {isLoggedIn, logout, renderHeader, setupTheme} from "./common.js";
 
@@ -19,7 +19,7 @@ if (!recipe) {
     img.style.visibility = "hidden";
   };
 
-  // Built with textContent rather than innerHTML so recipe text is never parsed as HTML
+  // using textContent instead of innerHTML so the text can't inject HTML
   const ingredientList = document.getElementById("ingredients");
   for (const [amount, item] of recipe.ingredients) {
     const li = document.createElement("li");
@@ -47,7 +47,7 @@ loginBtn.addEventListener("click", async () => {
     loggedIn = false;
     renderHeader(false);
   } else {
-    window.location.href = "index.html"; // log in from the home page
+    window.location.href = "index.html"; // login popup is on the home page
   }
 });
 

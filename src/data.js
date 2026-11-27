@@ -1,5 +1,5 @@
-// Sample recipe data shared by every page.
-// TODO: replace with recipes loaded from the API once the recipe routes exist.
+// sample recipes for now
+// TODO: get these from the API instead
 
 export const categories = [
   {name: "Pizza", image: "src/images/pizza.jpg"},

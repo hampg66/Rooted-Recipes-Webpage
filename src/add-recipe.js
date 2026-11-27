@@ -1,5 +1,5 @@
-// Add recipe page. Logged-in users only.
-// TODO: send the recipe to the API once a create-recipe route exists; for now it is kept in localStorage.
+// add recipe page (must be logged in)
+// TODO: save to the database, only localStorage for now
 import {requireLogin, setupTheme} from "./common.js";
 
 setupTheme();
@@ -25,7 +25,7 @@ picInput.addEventListener("change", () => {
 form.addEventListener("submit", (e) => {
   e.preventDefault();
 
-  const visibility = e.submitter.value; // "private" or "public"
+  const visibility = e.submitter.value; // which button was clicked: private or public
   let myRecipes;
   try {
     myRecipes = JSON.parse(localStorage.getItem("myRecipes")) || [];

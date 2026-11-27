@@ -1,5 +1,5 @@
-// Public profile page. Logged-in users only.
-// TODO: save through the API once profile routes exist; for now it is kept in localStorage.
+// profile page (must be logged in)
+// TODO: save to the database, only localStorage for now
 import {requireLogin, setupTheme} from "./common.js";
 
 setupTheme();

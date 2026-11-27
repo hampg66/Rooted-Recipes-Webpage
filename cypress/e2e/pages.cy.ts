@@ -1,5 +1,5 @@
-// The pages added on the front-end branch: recipe detail, likes, favourites,
-// profile and add recipe. The API is stubbed, so no backend is needed.
+// tests for the recipe, likes, favourites, profile and add recipe pages
+// (API is stubbed so the backend doesn't need to be running)
 
 const asUser = () =>
   cy

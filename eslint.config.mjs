@@ -18,7 +18,7 @@ export default [
     },
   },
   {
-    // Front-end scripts are ES modules loaded by the HTML pages (the back end is CommonJS)
+    // front-end files use import/export, the back end uses require
     files: [
       "src/main.js",
       "src/common.js",
