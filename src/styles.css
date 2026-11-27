@@ -86,15 +86,8 @@ nav .current {
   display: flex;
   align-items: center;
   justify-content: center;
-<<<<<<< HEAD
   background: url("images/hero.jpg") center / cover, #8a6a50;
   border-bottom: 8px solid #7b8f74;
-=======
-  background:
-    url("images/hero.jpg") center / cover no-repeat,
-    #8a6a50;
-  border-bottom: 8px solid var(--green);
->>>>>>> 5a163940a1fc1af55b43adfbfbee9e14b7687f90
 }
 
 .hero h1 {
@@ -559,28 +552,10 @@ body.dark .pic-box {
   background-color: #e8dcc0;
 }
 
-<<<<<<< HEAD
 .recipe-pic img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-=======
-.login-error {
-  margin: 0;
-  color: #ffb4b4;
-  font-size: 0.9rem;
-}
-
-.modal-close {
-  position: absolute;
-  top: 6px;
-  right: 10px;
-  background: none;
-  border: none;
-  color: var(--white);
-  font-size: 1.4rem;
-  cursor: pointer;
->>>>>>> 5a163940a1fc1af55b43adfbfbee9e14b7687f90
 }
 
 footer {
