@@ -1,6 +1,8 @@
 describe("Rooted Recipes home page", () => {
   beforeEach(() => {
+    cy.stubApi();
     cy.visit("/");
+    cy.wait("@account");
   });
 
   describe("on load", () => {
@@ -59,7 +61,7 @@ describe("Rooted Recipes home page", () => {
     it("closes the modal with the close button", () => {
       cy.get("#login-btn").click();
       cy.get("#login-modal").should("be.visible");
-      cy.get(".modal-close").click();
+      cy.get("#login-modal .modal-close").click();
       cy.get("#login-modal").should("not.be.visible");
     });
   });
