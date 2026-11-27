@@ -25,3 +25,12 @@ replay_pid*
 
 node_modules/
 *.md
+
+.env
+
+.dev.vars*
+
+dist/
+# Cypress run output
+cypress/screenshots/
+cypress/videos/

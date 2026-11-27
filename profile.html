@@ -4,10 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Public Profile - Rooted Recipes</title>
-    <link rel="stylesheet" href="src/styles.css" />
+    <link rel="stylesheet" type="text/css" href="src/styles.css" />
+    <script>
+      // Apply the saved theme before the page draws (avoids a white flash)
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    </script>
+    <script type="module" src="src/profile.js" defer></script>
   </head>
   <body class="form-page">
-    <div class="top-bar"></div>
+    <div class="top-strip"></div>
 
     <div class="form-header">
       <h1 class="page-pill">Public profile</h1>
@@ -17,7 +26,9 @@
     <form id="profile-form" class="form-layout">
       <div class="pic-col">
         <h2>Profile picture</h2>
-        <label for="pic-input" id="pic-circle" class="pic-circle">Profile<br />picture</label>
+        <label for="pic-input" id="pic-circle" class="pic-circle"
+          >Profile<br />picture</label
+        >
         <input type="file" id="pic-input" accept="image/*" hidden />
       </div>
 
@@ -29,10 +40,20 @@
         <input type="text" id="name" name="name" />
 
         <label for="bio">Bio</label>
-        <textarea id="bio" name="bio" rows="4" placeholder="Let everyone know who you are"></textarea>
+        <textarea
+          id="bio"
+          name="bio"
+          rows="4"
+          placeholder="Let everyone know who you are"
+        ></textarea>
 
         <label for="food">Favourite food</label>
-        <input type="text" id="food" name="food" placeholder="What do you like to eat?" />
+        <input
+          type="text"
+          id="food"
+          name="food"
+          placeholder="What do you like to eat?"
+        />
 
         <div class="form-buttons">
           <p id="message" class="form-message"></p>
@@ -42,7 +63,5 @@
     </form>
 
     <div class="bottom-strip"></div>
-
-    <script src="src/profile.js"></script>
   </body>
 </html>

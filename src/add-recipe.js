@@ -1,11 +1,9 @@
-if (localStorage.getItem("loggedIn") !== "true") {
-  alert("Please log in first");
-  window.location.href = "index.html";
-}
+// Add recipe page. Logged-in users only.
+// TODO: send the recipe to the API once a create-recipe route exists; for now it is kept in localStorage.
+import {requireLogin, setupTheme} from "./common.js";
 
-if (localStorage.getItem("darkMode") === "true") {
-  document.body.classList.add("dark");
-}
+setupTheme();
+requireLogin();
 
 const form = document.getElementById("recipe-form");
 const picInput = document.getElementById("pic-input");
@@ -28,7 +26,12 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
 
   const visibility = e.submitter.value; // "private" or "public"
-  const myRecipes = JSON.parse(localStorage.getItem("myRecipes")) || [];
+  let myRecipes;
+  try {
+    myRecipes = JSON.parse(localStorage.getItem("myRecipes")) || [];
+  } catch {
+    myRecipes = [];
+  }
 
   myRecipes.push({
     title: form.elements.title.value,
@@ -38,12 +41,20 @@ form.addEventListener("submit", (e) => {
     servings: form.elements.servings.value,
     ingredients: form.elements.ingredients.value,
     instructions: form.elements.instructions.value,
-    visibility: visibility,
+    visibility,
   });
 
-  localStorage.setItem("myRecipes", JSON.stringify(myRecipes));
+  try {
+    localStorage.setItem("myRecipes", JSON.stringify(myRecipes));
+  } catch {
+    message.textContent = "Could not save the recipe.";
+    return;
+  }
 
-  message.textContent = visibility === "public" ? "Recipe added publicly!" : "Recipe added privately!";
+  message.textContent =
+    visibility === "public"
+      ? "Recipe added publicly!"
+      : "Recipe added privately!";
   form.reset();
   picBox.style.backgroundImage = "";
   picBox.textContent = "Add image";

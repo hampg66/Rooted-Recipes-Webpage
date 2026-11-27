@@ -1,6 +1,8 @@
 describe("Rooted Recipes interactions", () => {
   beforeEach(() => {
+    cy.stubApi();
     cy.visit("/");
+    cy.wait("@account");
   });
 
   describe("search", () => {
@@ -29,16 +31,18 @@ describe("Rooted Recipes interactions", () => {
 
     it("clears the form when it is closed", () => {
       cy.get("#login-btn").click();
-      cy.get("#login-form input[name=username]").type("someone");
-      cy.get(".modal-close").click();
+      cy.get("#login-form input[name=identifier]").type("someone");
+      cy.get("#login-modal .modal-close").click();
       cy.get("#login-btn").click();
-      cy.get("#login-form input[name=username]").should("have.value", "");
+      cy.get("#login-form input[name=identifier]").should("have.value", "");
     });
 
     it("does not log in when the fields are empty", () => {
       cy.get("#login-btn").click();
       cy.get("#login-form button[type=submit]").click();
-      cy.get("#login-form input[name=username]").should("match", ":invalid");
+      cy.get("#login-form input[name=identifier]").should("match", ":invalid");
+      cy.get("#login-form input[name=password]").should("match", ":invalid");
+      cy.get("@loginRequest.all").should("have.length", 0);
       cy.get("#login-btn").should("have.text", "Login");
     });
   });
@@ -46,7 +50,8 @@ describe("Rooted Recipes interactions", () => {
   describe("recipe cards", () => {
     it("does not ask a guest to log in when the card itself is clicked", () => {
       cy.get(".card h3").first().click();
-      cy.get("#login-modal").should("not.be.visible");
+      cy.location("pathname").should("match", /\/recipe(\.html)?$/);
+      cy.get("#login-modal").should("not.exist");
     });
 
     it("keeps a like when the list is filtered and then cleared", () => {
@@ -67,6 +72,12 @@ describe("Rooted Recipes interactions", () => {
       cy.get(".card img, .category img").each(($img) => {
         expect($img.attr("alt")).to.not.be.empty;
       });
+    });
+
+    it("labels the search box and the login error for assistive tech", () => {
+      cy.get("#search").should("have.attr", "aria-label", "Search recipes");
+      cy.get("#login-error").should("have.attr", "role", "alert");
+      cy.get("#signup-error").should("have.attr", "role", "alert");
     });
 
     it("does not scroll sideways on a phone-sized screen", () => {

@@ -1,6 +1,8 @@
 describe("Rooted Recipes home page", () => {
   beforeEach(() => {
+    cy.stubApi();
     cy.visit("/");
+    cy.wait("@account");
   });
 
   describe("on load", () => {
@@ -8,7 +10,7 @@ describe("Rooted Recipes home page", () => {
       cy.title().should("eq", "Rooted Recipes");
       cy.get("h1").should("contain.text", "WELCOME");
       cy.get(".category").should("have.length", 7);
-      cy.get(".card").should("have.length", 5);
+      cy.get(".card").should("have.length", 7);
       cy.get("#login-btn").should("have.text", "Login");
     });
   });
@@ -26,7 +28,7 @@ describe("Rooted Recipes home page", () => {
       cy.get("#no-results").should("be.visible");
 
       cy.get("#search").clear();
-      cy.get(".card").should("have.length", 5);
+      cy.get(".card").should("have.length", 7);
       cy.get("#no-results").should("not.be.visible");
     });
   });
@@ -38,7 +40,7 @@ describe("Rooted Recipes home page", () => {
       cy.get(".card").should("have.length", 2);
 
       cy.get('[data-category="Fish"]').click();
-      cy.get(".card").should("have.length", 5);
+      cy.get(".card").should("have.length", 7);
     });
 
     it("combines with the search box", () => {
@@ -59,7 +61,7 @@ describe("Rooted Recipes home page", () => {
     it("closes the modal with the close button", () => {
       cy.get("#login-btn").click();
       cy.get("#login-modal").should("be.visible");
-      cy.get(".modal-close").click();
+      cy.get("#login-modal .modal-close").click();
       cy.get("#login-modal").should("not.be.visible");
     });
   });

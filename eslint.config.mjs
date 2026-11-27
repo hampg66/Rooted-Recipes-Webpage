@@ -17,4 +17,19 @@ export default [
       },
     },
   },
+  {
+    // Front-end scripts are ES modules loaded by the HTML pages (the back end is CommonJS)
+    files: [
+      "src/main.js",
+      "src/common.js",
+      "src/data.js",
+      "src/recipe.js",
+      "src/profile.js",
+      "src/add-recipe.js",
+    ],
+    languageOptions: {
+      sourceType: "module",
+      globals: globals.browser,
+    },
+  },
 ];

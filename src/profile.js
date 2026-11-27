@@ -1,32 +1,34 @@
-if (localStorage.getItem("loggedIn") !== "true") {
-  alert("Please log in first");
-  window.location.href = "index.html";
-}
+// Public profile page. Logged-in users only.
+// TODO: save through the API once profile routes exist; for now it is kept in localStorage.
+import {requireLogin, setupTheme} from "./common.js";
 
-if (localStorage.getItem("darkMode") === "true") {
-  document.body.classList.add("dark");
-}
+setupTheme();
+requireLogin();
 
 const form = document.getElementById("profile-form");
 const picInput = document.getElementById("pic-input");
 const picCircle = document.getElementById("pic-circle");
 const message = document.getElementById("message");
 
-let profile = JSON.parse(localStorage.getItem("profile")) || {};
-
+let profile;
+try {
+  profile = JSON.parse(localStorage.getItem("profile")) || {};
+} catch {
+  profile = {};
+}
 
 form.elements.username.value = profile.username || "";
 form.elements.name.value = profile.name || "";
 form.elements.bio.value = profile.bio || "";
 form.elements.food.value = profile.food || "";
 
-if (profile.picture) {
-  showPicture(profile.picture);
-}
-
 function showPicture(src) {
   picCircle.style.backgroundImage = `url(${src})`;
   picCircle.textContent = "";
+}
+
+if (profile.picture) {
+  showPicture(profile.picture);
 }
 
 picInput.addEventListener("change", () => {
