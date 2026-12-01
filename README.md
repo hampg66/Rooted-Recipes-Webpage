@@ -1,52 +1,48 @@
-# 📦 My Package
+# Rooted Recipes
 
-(add your badges here)
+> _A recipe sharing website, built with a DevOps workflow._
 
-> _Your documentation is a direct reflection of your software, so hold it to the same standards._
+## Highlights
 
-## 🌟 Highlights
-
-- Some functionality made easy!
-- This problem handled
-- etc.
+- Browse, search and share recipes through a multi-page web front end
+- Express REST API backed by MongoDB Atlas (Mongoose models for users, recipes, likes, favourites, comments and profiles)
+- Automated linting and formatting (ESLint, Prettier) enforced on every commit with Husky
+- Continuous integration with GitHub Actions
+- End-to-end tests written with Cypress
+- Hosted on Cloudflare Workers
 
 ## ℹ️ Overview
 
 This is a proof of concept of a recipes sharing website developed for COM619 - DevOps at Southampton Solent University.
 
-### ✍️ Authors
+### Tech Stack
 
-James Webb - https://github.com/0webbj77
-James Sexton - https://github.com/JamesSexton0108
-George Hampton - https://github.com/hampg66
-Sijal Bohora - https://github.com/Sijal24
+| Area          | Technology                                  |
+| ------------- | ------------------------------------------- |
+| Front end     | HTML, JavaScript, React 19, Tailwind CSS 4  |
+| Build tooling | Vite 8                                      |
+| Back end      | Node.js 22, Express 5                       |
+| Database      | MongoDB Atlas, Mongoose 9                   |
+| Hosting       | Cloudflare Workers (deployed with Wrangler) |
+| Testing       | Cypress (end-to-end)                        |
+| Code quality  | ESLint, Prettier, Husky (pre-commit hooks)  |
+| CI            | GitHub Actions                              |
 
-## 🚀 Usage
+### Authors
 
-_Show off what your software looks like in action! Try to limit it to one-liners if possible and don't delve into API specifics._
+- James Webb - https://github.com/0webbj77
+- James Sexton - https://github.com/JamesSexton0108
+- George Hampton - https://github.com/hampg66
+- Sijal Bohora - https://github.com/Sijal24
 
-```py
->>> import mypackage
->>> mypackage.do_stuff()
-'Oh yeah!'
-```
+## Usage
+
+The site is live at https://rooted-recipes-webpage.0hampg66.workers.dev
+
+Open it in your browser to browse the available recipes.
 
 ## ⬇️ Installation
 
-Simple, understandable installation instructions!
-
-```bash
-pip install my-package
-```
-
-And be sure to specify any other minimum requirements like Python versions or operating systems.
-
-_You may be inclined to add development instructions here, don't._
-
 ## 💭 Feedback and Contributing
 
-Add a link to the Discussions tab in your repo and invite users to open issues for bugs/feature requests.
-
-This is also a good place to invite others to contribute in any ways that make sense for your project. Point people to your DEVELOPMENT and/or CONTRIBUTING guides if you have them.
-
-TESTING CLOUDFLARE DEPLOYMENT 2
+Found a bug or have an idea? Please [open an issue](https://github.com/hampg66/Rooted-Recipes-Webpage/issues).
