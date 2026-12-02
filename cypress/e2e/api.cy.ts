@@ -6,7 +6,7 @@ const apiDomain = new URL(API).hostname;
 
 type NewUser = {username: string; email: string; password: string};
 
-// Users live in memory on the server while it runs, so every test uses
+// Users are saved in MongoDB, so they stay there between runs. Every test uses
 // a fresh username/email to avoid clashing with earlier runs.
 const uniqueUser = (): NewUser => {
   const suffix = `${Date.now()}${Cypress._.random(1000, 9999)}`;
@@ -30,6 +30,17 @@ const login = (identifier: unknown, password: unknown) =>
   request("POST", "/api/login", {identifier, password});
 
 const sessionCookie = () => cy.getCookie("session", {domain: apiDomain});
+
+// The test accounts are saved in MongoDB, so remove them before and after the
+// run. Doing it first also clears accounts left behind by an interrupted run.
+// (the "deleteTestUsers" task is in cypress.config.ts)
+before(() => {
+  cy.task("deleteTestUsers");
+});
+
+after(() => {
+  cy.task("deleteTestUsers");
+});
 
 describe("API: GET /api/account", () => {
   it("reports a Guest when there is no session", () => {
@@ -55,9 +66,9 @@ describe("API: POST /api/users", () => {
         email: user.email,
         role: "User",
       });
-      expect(res.body.id).to.be.a("number");
+      expect(res.body.id).to.be.a("string");
       expect(res.body.profile_picture).to.eq(null);
-      expect(res.body.bio).to.eq(null);
+      expect(res.body.bio).to.eq("");
       expect(res.body).to.not.have.any.keys("password", "password_hash");
     });
   });

@@ -286,6 +286,9 @@ app.post("/api/logout", async (req, res) => {
 
 // Any unexpected error (for example the database being down) becomes a generic JSON 500
 app.use((err, req, res, next) => {
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({error: "Invalid request."});
+  }
   console.error(err);
   res.status(500).json({error: "Something went wrong. Please try again."});
 });
