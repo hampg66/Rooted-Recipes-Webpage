@@ -1,14 +1,22 @@
 // sample recipes for now
 // TODO: get these from the API instead
 
+import pizzaImage from "./images/pizza.jpg";
+import pastaImage from "./images/pasta.jpg";
+import chickenImage from "./images/chicken.jpg";
+import fishImage from "./images/fish.jpg";
+import vegetarianImage from "./images/vegetarian.jpg";
+import veganImage from "./images/vegan.jpg";
+import dessertsImage from "./images/desserts.jpg";
+
 export const categories = [
-  {name: "Pizza", image: "src/images/pizza.jpg"},
-  {name: "Pasta", image: "src/images/pasta.jpg"},
-  {name: "Chicken", image: "src/images/chicken.jpg"},
-  {name: "Fish", image: "src/images/fish.jpg"},
-  {name: "Vegetarian", image: "src/images/vegetarian.jpg"},
-  {name: "Vegan", image: "src/images/vegan.jpg"},
-  {name: "Desserts", image: "src/images/desserts.jpg"},
+  {name: "Pizza", image: pizzaImage},
+  {name: "Pasta", image: pastaImage},
+  {name: "Chicken", image: chickenImage},
+  {name: "Fish", image: fishImage},
+  {name: "Vegetarian", image: vegetarianImage},
+  {name: "Vegan", image: veganImage},
+  {name: "Desserts", image: dessertsImage},
 ];
 
 export const recipes = [
