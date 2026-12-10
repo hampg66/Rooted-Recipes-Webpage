@@ -11,11 +11,11 @@
 - End-to-end tests written with Cypress
 - Hosted on Cloudflare Workers
 
-## ℹ️ Overview
+## Overview
 
 This is a proof of concept of a recipes sharing website developed for COM619 - DevOps at Southampton Solent University.
 
-### Tech Stack
+### Tech stack
 
 | Area          | Technology                                  |
 | ------------- | ------------------------------------------- |
@@ -41,13 +41,15 @@ The site is live at https://rooted-recipes-webpage.0hampg66.workers.dev
 
 Open it in your browser to browse the available recipes.
 
-## ⬇️ Installation
+## Installation
 
-## 💭 Feedback and Contributing
+See [Getting set up](CONTRIBUTING.md#getting-set-up) in the contributing guide.
+
+## Feedback and contributing
 
 Found a bug or have an idea? Please [open an issue](https://github.com/hampg66/Rooted-Recipes-Webpage/issues).
 
-## 📄 License
+## License
 
 Copyright 2026 Rooted Recipes Team
 
