@@ -103,6 +103,38 @@ describe("Profile and add recipe forms", () => {
     cy.get("#bio").should("have.value", "I like soup");
   });
 
+  it("has a dark mode button on the profile and add recipe pages", () => {
+    ["/profile.html", "/add-recipe.html"].forEach((path) => {
+      cy.visit(path);
+      cy.get("#theme-btn").click();
+      cy.get("html").should("have.attr", "data-theme", "dark");
+      cy.get("#theme-btn").click();
+      cy.get("html").should("not.have.attr", "data-theme");
+    });
+  });
+
+  it("keeps the chosen theme when moving between pages", () => {
+    cy.visit("/profile.html");
+    cy.get("#theme-btn").click();
+
+    [
+      "/",
+      "/recipe.html?id=1",
+      "/likes.html",
+      "/favourites.html",
+      "/add-recipe.html",
+    ].forEach((path) => {
+      cy.visit(path);
+      cy.get("html").should("have.attr", "data-theme", "dark");
+      cy.get("#theme-btn").should("contain.text", "☀");
+    });
+
+    cy.get("#theme-btn").click();
+    cy.visit("/profile.html");
+    cy.get("html").should("not.have.attr", "data-theme");
+    cy.get("#theme-btn").should("contain.text", "🌙");
+  });
+
   it("confirms a recipe was added privately or publicly", () => {
     cy.visit("/add-recipe.html");
     cy.get("#title").type("Toast");
