@@ -25,6 +25,7 @@ replay_pid*
 
 node_modules/
 *.md
+!README.md
 
 .env
 

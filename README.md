@@ -1,0 +1,54 @@
+# Rooted Recipes
+
+> _A recipe sharing website, built with a DevOps workflow._
+
+## Highlights
+
+- Browse, search and share recipes through a multi-page web front end
+- Express REST API backed by MongoDB Atlas (Mongoose models for users, recipes, likes, favourites, comments and profiles)
+- Automated linting and formatting (ESLint, Prettier) enforced on every commit with Husky
+- Continuous integration with GitHub Actions
+- End-to-end tests written with Cypress
+- Hosted on Cloudflare Workers
+
+## ℹ️ Overview
+
+This is a proof of concept of a recipes sharing website developed for COM619 - DevOps at Southampton Solent University.
+
+### Tech Stack
+
+| Area          | Technology                                  |
+| ------------- | ------------------------------------------- |
+| Front end     | HTML, JavaScript, React 19, Tailwind CSS 4  |
+| Build tooling | Vite 8                                      |
+| Back end      | Node.js 22, Express 5                       |
+| Database      | MongoDB Atlas, Mongoose 9                   |
+| Hosting       | Cloudflare Workers (deployed with Wrangler) |
+| Testing       | Cypress (end-to-end)                        |
+| Code quality  | ESLint, Prettier, Husky (pre-commit hooks)  |
+| CI            | GitHub Actions                              |
+
+### Authors
+
+- James Webb - https://github.com/0webbj77
+- James Sexton - https://github.com/JamesSexton0108
+- George Hampton - https://github.com/hampg66
+- Sijal Bohora - https://github.com/Sijal24
+
+## Usage
+
+The site is live at https://rooted-recipes-webpage.0hampg66.workers.dev
+
+Open it in your browser to browse the available recipes.
+
+## ⬇️ Installation
+
+## 💭 Feedback and Contributing
+
+Found a bug or have an idea? Please [open an issue](https://github.com/hampg66/Rooted-Recipes-Webpage/issues).
+
+## 📄 License
+
+Copyright 2026 Rooted Recipes Team
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
