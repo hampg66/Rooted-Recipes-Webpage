@@ -27,6 +27,7 @@ function fromApi(r) {
     title: r.title,
     category: r.category,
     isPrivate: r.privacy === "private",
+    isOwner: r.is_owner === true,
     description: r.description,
     prepMinutes: r.prep_time_minutes,
     cookMinutes: r.cook_time_minutes,

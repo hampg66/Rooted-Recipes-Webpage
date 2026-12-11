@@ -19,7 +19,7 @@
     <div class="top-strip"></div>
 
     <div class="form-header">
-      <h1 class="page-pill">Add Recipe</h1>
+      <h1 id="page-heading" class="page-pill">Add Recipe</h1>
       <div class="form-header-actions">
         <button
           id="theme-btn"
@@ -29,7 +29,7 @@
         >
           🌙
         </button>
-        <a href="index.html" class="back-link">Back</a>
+        <a id="back-link" href="index.html" class="back-link">Back</a>
       </div>
     </div>
 
@@ -100,12 +100,31 @@
           </div>
         </div>
 
+        <!-- only shown when editing -->
+        <div id="privacy-field" hidden>
+          <label for="privacy">Who can see it?</label>
+          <select id="privacy" name="privacy">
+            <option value="private">Only me</option>
+            <option value="public">Everyone</option>
+          </select>
+        </div>
+
         <div class="form-buttons">
           <p id="message" class="form-message" role="status"></p>
-          <button type="submit" value="private" class="btn-grey">
+          <button
+            id="private-btn"
+            type="submit"
+            value="private"
+            class="btn-grey"
+          >
             Add Privately
           </button>
-          <button type="submit" value="public" class="btn-green">
+          <button
+            id="public-btn"
+            type="submit"
+            value="public"
+            class="btn-green"
+          >
             Add Publicly
           </button>
         </div>

@@ -307,9 +307,10 @@ function recipeSummary(doc) {
   };
 }
 
-function recipeDetails(doc) {
+function recipeDetails(doc, account) {
   return {
     ...recipeSummary(doc),
+    is_owner: account instanceof User && String(doc.user_id) === account.id,
     description: doc.description ?? "",
     prep_time_minutes: doc.prepTimeMinutes ?? 0,
     cook_time_minutes: doc.cookTimeMinutes ?? 0,
@@ -335,14 +336,11 @@ app.get("/api/recipes/:id", async (req, res) => {
     ? await Recipe.findOne({_id: id, ...visibleTo(req.account)}).lean()
     : null;
   if (!doc) return res.status(404).json({error: "Recipe not found."});
-  return res.json(recipeDetails(doc));
+  return res.json(recipeDetails(doc, req.account));
 });
 
-app.post("/api/recipes", async (req, res) => {
-  if (!(req.account instanceof User)) {
-    return res.status(401).json({error: "Please log in to add a recipe."});
-  }
-
+// checks a recipe sent by the form
+function readRecipe(body) {
   const {
     title,
     description,
@@ -353,19 +351,18 @@ app.post("/api/recipes", async (req, res) => {
     servings,
     ingredients,
     steps,
-  } = req.body ?? {};
+  } = body ?? {};
 
   if (typeof title !== "string" || !title.trim()) {
-    return res.status(400).json({error: "A title is required."});
+    return {error: "A title is required."};
   }
   // never make a recipe public on accident
   if (privacy !== "public" && privacy !== "private") {
-    return res.status(400).json({error: "Choose public or private."});
+    return {error: "Choose public or private."};
   }
 
-  try {
-    const doc = await Recipe.create({
-      user_id: req.account.id,
+  return {
+    fields: {
       title,
       description,
       category,
@@ -375,15 +372,70 @@ app.post("/api/recipes", async (req, res) => {
       servings,
       ingredients,
       steps,
-    });
-    return res.status(201).json(recipeDetails(doc));
-  } catch (error) {
-    if (error instanceof mongoose.Error.ValidationError) {
+    },
+  };
+}
+
+// matches the recipe only if the user owns it
+function ownedRecipe(req) {
+  return {_id: req.params.id, user_id: req.account.id};
+}
+
+function requireUser(req, res, next) {
+  if (req.account instanceof User) return next();
+  return res.status(401).json({error: "Please log in first."});
+}
+
+function requireValidId(req, res, next) {
+  if (mongoose.isValidObjectId(req.params.id)) return next();
+  return res.status(404).json({error: "Recipe not found."});
+}
+
+app.post("/api/recipes", requireUser, async (req, res) => {
+  const {error, fields} = readRecipe(req.body);
+  if (error) return res.status(400).json({error});
+
+  try {
+    const doc = await Recipe.create({...fields, user_id: req.account.id});
+    return res.status(201).json(recipeDetails(doc, req.account));
+  } catch (err) {
+    if (err instanceof mongoose.Error.ValidationError) {
       return res.status(400).json({error: "Some recipe details are invalid."});
     }
-    throw error;
+    throw err;
   }
 });
+
+app.put("/api/recipes/:id", requireUser, requireValidId, async (req, res) => {
+  const {error, fields} = readRecipe(req.body);
+  if (error) return res.status(400).json({error});
+
+  const doc = await Recipe.findOne(ownedRecipe(req));
+  if (!doc) return res.status(404).json({error: "Recipe not found."});
+
+  try {
+    await doc.set(fields).save();
+  } catch (err) {
+    if (err instanceof mongoose.Error.ValidationError) {
+      return res.status(400).json({error: "Some recipe details are invalid."});
+    }
+    throw err;
+  }
+  return res.json(recipeDetails(doc, req.account));
+});
+
+app.delete(
+  "/api/recipes/:id",
+  requireUser,
+  requireValidId,
+  async (req, res) => {
+    const {deletedCount} = await Recipe.deleteOne(ownedRecipe(req));
+    if (!deletedCount) {
+      return res.status(404).json({error: "Recipe not found."});
+    }
+    return res.status(204).end();
+  },
+);
 
 // Any unexpected error
 app.use((err, req, res, next) => {
