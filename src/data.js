@@ -47,11 +47,53 @@ function fromApi(r) {
   };
 }
 
+// asks Cloudinary for a smaller copy of a picture
+export function resized(url, width) {
+  return url.replace(
+    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)/,
+    `$1c_limit,w_${width},q_auto,f_auto/`,
+  );
+}
+
+// ---------- Cache ----------
+// the last recipes loaded, so going back to a page shows them straight away
+export function cachedRecipes() {
+  try {
+    const recipes = JSON.parse(sessionStorage.getItem("recipes"));
+    return Array.isArray(recipes) ? recipes : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheRecipes(recipes) {
+  // private recipes are left out so they can't appear after logging out
+  const publicOnly = recipes.filter((r) => !r.isPrivate);
+  try {
+    sessionStorage.setItem("recipes", JSON.stringify(publicOnly));
+  } catch {
+    // sessionStorage might be blocked
+  }
+}
+
+// call after changing a recipe
+export function clearRecipeCache() {
+  try {
+    sessionStorage.removeItem("recipes");
+  } catch {
+    // sessionStorage might be blocked
+  }
+}
+
 // recipes saved in the database
 export async function fetchRecipes() {
   try {
     const {ok, status, body} = await api("/api/recipes");
-    if (ok && Array.isArray(body)) return body.map(fromApi);
+    if (ok && Array.isArray(body)) {
+      const recipes = body.map(fromApi);
+      cacheRecipes(recipes);
+      return recipes;
+    }
     console.error("Could not load recipes, status", status);
   } catch (error) {
     console.error("Could not load recipes:", error);

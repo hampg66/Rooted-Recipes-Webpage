@@ -25,6 +25,10 @@ body,
     color 0.3s;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -44,9 +48,9 @@ body {
 }
 
 .site-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr min(330px, 20vw) 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 2rem;
   background: var(--surface);
@@ -79,7 +83,7 @@ body {
 }
 
 .search {
-  flex: 0 1 330px;
+  width: 100%;
   padding: 0.3rem 0.8rem;
   border: none;
   border-radius: 999px;
@@ -91,6 +95,7 @@ body {
 .header-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 1rem;
 }
 
@@ -110,6 +115,8 @@ body {
 }
 
 .login-btn {
+  min-width: 3.5rem;
+  text-align: right;
   background: none;
   border: none;
   color: var(--text);
@@ -157,6 +164,7 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 2rem;
+  min-height: 123px; /* space for the icons before load */
   margin-bottom: 1.2rem;
 }
 
@@ -206,6 +214,19 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: transform 0.2s;
+}
+
+.card-loading {
+  height: 187px;
+  border-radius: 8px;
+  background: var(--grey);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
 }
 
 .card:hover {
@@ -342,15 +363,49 @@ body {
 }
 
 /* ---------- Mobile ---------- */
-@media (max-width: 640px) {
+/* not enough room for one row, so the search bar gets its own */
+@media (max-width: 1150px) {
   .site-header {
-    flex-wrap: wrap;
-    padding: 0.6rem 1rem;
+    grid-template-columns: auto 1fr;
   }
 
   .search {
-    order: 3;
-    flex: 1 1 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 330px;
+  }
+
+  .header-actions,
+  .site-nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    grid-template-columns: 1fr auto auto;
+    padding: 0.6rem 1rem;
+  }
+
+  /* lets the links have their own row under the search bar */
+  .header-actions {
+    display: contents;
+  }
+
+  .site-nav {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  html:not([data-logged-in]) .site-nav {
+    display: none;
+  }
+
+  .search {
+    max-width: none;
   }
 
   .categories {
@@ -370,6 +425,7 @@ body {
 }
 
 .site-nav a {
+  white-space: nowrap;
   color: var(--text);
   text-decoration: none;
 }
@@ -379,7 +435,7 @@ body {
   text-decoration: underline;
 }
 
-.logged-in-only[hidden] {
+html:not([data-logged-in]) .logged-in-only {
   display: none;
 }
 
@@ -412,6 +468,11 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+html[data-loading] .page-pill,
+html[data-loading] .form-layout {
+  visibility: hidden;
 }
 
 .form-header {
@@ -592,6 +653,10 @@ body {
   border-radius: 20px;
   padding: 25px 35px 35px;
   margin-top: 20px;
+}
+
+.recipe-panel.loading .recipe-layout {
+  visibility: hidden;
 }
 
 .recipe-name {

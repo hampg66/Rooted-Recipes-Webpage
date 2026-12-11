@@ -1,5 +1,11 @@
 // used by index.html, likes.html and favourites.html
-import {categories, fetchRecipes, sampleRecipes} from "./data.js";
+import {
+  cachedRecipes,
+  categories,
+  fetchRecipes,
+  resized,
+  sampleRecipes,
+} from "./data.js";
 import {
   api,
   hideBrokenImages,
@@ -10,15 +16,18 @@ import {
   requireLogin,
   saveSet,
   setupTheme,
+  wasLoggedIn,
 } from "./common.js";
 
 // which page we're on, set with data-page on <body>
 const page = document.body.dataset.page ?? "home";
 
 // ---------- State ----------
+const cached = cachedRecipes();
+
 const state = {
-  recipes: sampleRecipes, // the ones from the database are added once they load
-  loggedIn: false,
+  recipes: cached && [...cached, ...sampleRecipes], // null until loaded
+  loggedIn: wasLoggedIn(),
   search: "",
   category: null,
   liked: loadSet("likes"),
@@ -65,13 +74,19 @@ function renderCategories() {
     .map(
       (c) => `
       <li>
-        <button class="category ${state.category === c.name ? "active" : ""}" data-category="${c.name}">
+        <button class="category" data-category="${c.name}">
           <img src="${c.image}" alt="${c.name}" />
           <span>${c.name}</span>
         </button>
       </li>`,
     )
     .join("");
+}
+
+function showActiveCategory() {
+  categoryList.querySelectorAll(".category").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.category === state.category);
+  });
 }
 
 function escapeHtml(text) {
@@ -85,29 +100,63 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => entities[c]);
 }
 
-function renderRecipes() {
-  const term = state.search.toLowerCase();
-  const visible = state.recipes.filter(
-    (r) =>
-      r.title.toLowerCase().includes(term) &&
-      (!state.category || r.category === state.category) &&
-      (page !== "likes" || state.liked.has(r.id)) &&
-      (page !== "favourites" || state.saved.has(r.id)),
-  );
+// cards are kept and reused, so their pictures don't need to reload
+const cards = new Map();
 
-  recipeGrid.innerHTML = visible
-    .map(
-      (r) => `
-      <article class="card" data-id="${escapeHtml(r.id)}">
-        <a href="recipe.html?id=${encodeURIComponent(r.id)}" class="card-link">
-          <img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" />
-          <h3>${r.isPrivate ? "🔒 " : ""}${escapeHtml(r.title)}</h3>
-        </a>
-        <button class="icon-btn bookmark ${state.saved.has(r.id) ? "on" : ""}" data-action="save" aria-label="Save recipe">${bookmarkIcon}</button>
-        <button class="icon-btn heart ${state.liked.has(r.id) ? "on" : ""}" data-action="like" aria-label="Like recipe">${heartIcon}</button>
-      </article>`,
+function getCard(r) {
+  const content = `
+    <a href="recipe.html?id=${encodeURIComponent(r.id)}" class="card-link">
+      <img src="${escapeHtml(resized(r.image, 600))}" alt="${escapeHtml(r.title)}" />
+      <h3>${r.isPrivate ? "🔒 " : ""}${escapeHtml(r.title)}</h3>
+    </a>
+    <button class="icon-btn bookmark" data-action="save" aria-label="Save recipe">${bookmarkIcon}</button>
+    <button class="icon-btn heart" data-action="like" aria-label="Like recipe">${heartIcon}</button>`;
+
+  let card = cards.get(r.id);
+  if (card?.content !== content) {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.dataset.id = r.id;
+    el.innerHTML = content;
+    card = {el, content};
+    cards.set(r.id, card);
+  }
+
+  card.el
+    .querySelector(".bookmark")
+    .classList.toggle("on", state.saved.has(r.id));
+  card.el.querySelector(".heart").classList.toggle("on", state.liked.has(r.id));
+  return card.el;
+}
+
+// grey boxes shown while the recipes are loading
+function renderLoading() {
+  if (page !== "home") return;
+  recipeGrid.innerHTML = `<div class="card-loading"></div>`.repeat(8);
+}
+
+function renderRecipes() {
+  if (!state.recipes) {
+    renderLoading();
+    return;
+  }
+
+  const term = state.search.toLowerCase();
+  const visible = state.recipes
+    .filter(
+      (r) =>
+        r.title.toLowerCase().includes(term) &&
+        (!state.category || r.category === state.category) &&
+        (page !== "likes" || state.liked.has(r.id)) &&
+        (page !== "favourites" || state.saved.has(r.id)),
     )
-    .join("");
+    .map(getCard);
+
+  // leave the page alone if it already shows these cards
+  const shown = [...recipeGrid.children];
+  const changed =
+    shown.length !== visible.length || shown.some((el, i) => el !== visible[i]);
+  if (changed) recipeGrid.replaceChildren(...visible);
 
   noResults.hidden = visible.length > 0;
 }
@@ -130,7 +179,7 @@ categoryList?.addEventListener("click", (e) => {
   if (!btn) return;
   const name = btn.dataset.category;
   state.category = state.category === name ? null : name; // clicking again clears it
-  renderCategories();
+  showActiveCategory();
   renderRecipes();
 });
 

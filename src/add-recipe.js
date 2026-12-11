@@ -1,7 +1,7 @@
 // add recipe page, also edits one
 // TODO: upload the picture functionality
 import {api, requireLogin, setupTheme} from "./common.js";
-import {categories} from "./data.js";
+import {categories, clearRecipeCache, resized} from "./data.js";
 
 setupTheme();
 
@@ -60,7 +60,7 @@ function fillForm(recipe) {
     .join("\n");
 
   if (recipe.thumbnail_url) {
-    picBox.style.backgroundImage = `url(${JSON.stringify(recipe.thumbnail_url)})`;
+    picBox.style.backgroundImage = `url(${JSON.stringify(resized(recipe.thumbnail_url, 600))})`;
   }
 }
 
@@ -97,6 +97,8 @@ async function startEditing() {
   } catch (error) {
     console.error("Could not load recipe:", error);
     message.textContent = "Could not load this recipe. Please try again later.";
+  } finally {
+    delete document.documentElement.dataset.loading;
   }
 }
 
@@ -161,6 +163,7 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  clearRecipeCache();
   if (editId) {
     window.location.href = `recipe.html?id=${encodeURIComponent(editId)}`;
     return;

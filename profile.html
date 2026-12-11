@@ -6,7 +6,7 @@
     <title>Public Profile - Rooted Recipes</title>
     <link rel="stylesheet" type="text/css" href="src/styles.css" />
     <script>
-      // Apply the saved theme before the page draws (avoids a white flash)
+      // Apply the saved theme before page draw
       try {
         if (localStorage.getItem("theme") === "dark") {
           document.documentElement.dataset.theme = "dark";
@@ -32,6 +32,13 @@
         <a href="index.html" class="back-link">Back</a>
       </div>
     </div>
+
+    <script>
+      // Set the button before page draw
+      if (document.documentElement.dataset.theme === "dark") {
+        document.getElementById("theme-btn").textContent = "☀️";
+      }
+    </script>
 
     <form id="profile-form" class="form-layout">
       <div class="pic-col">

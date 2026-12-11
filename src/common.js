@@ -36,13 +36,21 @@ export async function requireLogin() {
   return false;
 }
 
+export function wasLoggedIn() {
+  return document.documentElement.dataset.loggedIn !== undefined;
+}
+
 // update the login button and show/hide the account links
 export function renderHeader(loggedIn) {
   const loginBtn = document.getElementById("login-btn");
   if (loginBtn) loginBtn.textContent = loggedIn ? "Logout" : "Login";
-  document.querySelectorAll(".logged-in-only").forEach((el) => {
-    el.hidden = !loggedIn;
-  });
+  document.documentElement.toggleAttribute("data-logged-in", loggedIn);
+
+  try {
+    localStorage.setItem("loggedIn", loggedIn);
+  } catch {
+    // localStorage may not work
+  }
 }
 
 // ---------- Likes and favourites ----------
