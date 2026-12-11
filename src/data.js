@@ -26,6 +26,7 @@ function fromApi(r) {
     id: r.id,
     title: r.title,
     category: r.category,
+    isPrivate: r.privacy === "private",
     image:
       r.thumbnail_url ||
       categories.find((c) => c.name === r.category)?.image ||

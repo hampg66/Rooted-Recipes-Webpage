@@ -290,12 +290,19 @@ app.post("/api/logout", async (req, res) => {
 // null also matches recipes with no privacy field
 const PUBLIC_ONLY = {privacy: {$in: ["public", null]}};
 
+// Guests see the public recipes, users also see their own private ones
+function visibleTo(account) {
+  if (!(account instanceof User)) return PUBLIC_ONLY;
+  return {$or: [PUBLIC_ONLY, {user_id: account.id}]};
+}
+
 // Recipes added by hand in Atlas skip the validation
 function recipeSummary(doc) {
   return {
     id: String(doc._id),
     title: String(doc.title ?? "Untitled recipe"),
     category: doc.category ?? null,
+    privacy: doc.privacy ?? "public",
     thumbnail_url: doc.thumbnail_url ?? null,
   };
 }
@@ -307,28 +314,75 @@ function recipeDetails(doc) {
     prep_time_minutes: doc.prepTimeMinutes ?? 0,
     cook_time_minutes: doc.cookTimeMinutes ?? 0,
     servings: doc.servings ?? 1,
-    ingredients: doc.ingredients ?? [],
-    steps: doc.steps ?? [],
+    ingredients: (doc.ingredients ?? []).filter(Boolean),
+    steps: (doc.steps ?? []).filter(Boolean),
   };
 }
 
-// every public recipe, newest first
+// every recipe visitor can see, newest first
 app.get("/api/recipes", async (req, res) => {
-  const docs = await Recipe.find(PUBLIC_ONLY)
-    .select("title category thumbnail_url")
+  const docs = await Recipe.find(visibleTo(req.account))
+    .select("title category privacy thumbnail_url")
     .sort({_id: -1})
     .lean();
   res.json(docs.map(recipeSummary));
 });
 
-// a private recipe gets the same 404 as a missing one, so its still private
+// someone else's private recipe gets the same 404 as a missing one, so its still private
 app.get("/api/recipes/:id", async (req, res) => {
   const {id} = req.params;
   const doc = mongoose.isValidObjectId(id)
-    ? await Recipe.findOne({_id: id, ...PUBLIC_ONLY}).lean()
+    ? await Recipe.findOne({_id: id, ...visibleTo(req.account)}).lean()
     : null;
   if (!doc) return res.status(404).json({error: "Recipe not found."});
   return res.json(recipeDetails(doc));
+});
+
+app.post("/api/recipes", async (req, res) => {
+  if (!(req.account instanceof User)) {
+    return res.status(401).json({error: "Please log in to add a recipe."});
+  }
+
+  const {
+    title,
+    description,
+    category,
+    privacy,
+    prep_time_minutes,
+    cook_time_minutes,
+    servings,
+    ingredients,
+    steps,
+  } = req.body ?? {};
+
+  if (typeof title !== "string" || !title.trim()) {
+    return res.status(400).json({error: "A title is required."});
+  }
+  // never make a recipe public on accident
+  if (privacy !== "public" && privacy !== "private") {
+    return res.status(400).json({error: "Choose public or private."});
+  }
+
+  try {
+    const doc = await Recipe.create({
+      user_id: req.account.id,
+      title,
+      description,
+      category,
+      privacy,
+      prepTimeMinutes: prep_time_minutes,
+      cookTimeMinutes: cook_time_minutes,
+      servings,
+      ingredients,
+      steps,
+    });
+    return res.status(201).json(recipeDetails(doc));
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError) {
+      return res.status(400).json({error: "Some recipe details are invalid."});
+    }
+    throw error;
+  }
 });
 
 // Any unexpected error

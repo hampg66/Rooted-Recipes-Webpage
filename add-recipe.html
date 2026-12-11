@@ -47,14 +47,31 @@
         <label for="description">Description</label>
         <textarea id="description" name="description" rows="2"></textarea>
 
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">No category</option>
+        </select>
+
         <div class="three-cols">
           <div>
             <label for="prep">Prep Time</label>
-            <input type="text" id="prep" name="prep" placeholder="Minutes" />
+            <input
+              type="number"
+              id="prep"
+              name="prep"
+              min="0"
+              placeholder="Minutes"
+            />
           </div>
           <div>
             <label for="cook">Cook Time</label>
-            <input type="text" id="cook" name="cook" placeholder="Minutes" />
+            <input
+              type="number"
+              id="cook"
+              name="cook"
+              min="0"
+              placeholder="Minutes"
+            />
           </div>
           <div>
             <label for="servings">Servings</label>
@@ -69,7 +86,7 @@
               id="ingredients"
               name="ingredients"
               rows="5"
-              placeholder="What are the ingredients?"
+              placeholder="One ingredient per line"
             ></textarea>
           </div>
           <div>
@@ -78,13 +95,13 @@
               id="instructions"
               name="instructions"
               rows="5"
-              placeholder="What are the instructions?"
+              placeholder="One step per line"
             ></textarea>
           </div>
         </div>
 
         <div class="form-buttons">
-          <p id="message" class="form-message"></p>
+          <p id="message" class="form-message" role="status"></p>
           <button type="submit" value="private" class="btn-grey">
             Add Privately
           </button>

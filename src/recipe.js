@@ -53,8 +53,8 @@ const loginBtn = document.getElementById("login-btn");
 loginBtn.addEventListener("click", async () => {
   if (loggedIn) {
     await logout();
-    loggedIn = false;
-    renderHeader(false);
+    // reload so a private recipe doesn't stay on screen
+    window.location.reload();
   } else {
     window.location.href = "index.html"; // login popup is on the home page
   }
