@@ -593,6 +593,21 @@ body {
   margin-bottom: 15px;
 }
 
+.recipe-description,
+.recipe-details {
+  text-align: center;
+  overflow-wrap: anywhere;
+  margin-bottom: 15px;
+}
+
+.recipe-description {
+  white-space: pre-line;
+}
+
+.recipe-details {
+  font-weight: bold;
+}
+
 .recipe-layout {
   display: grid;
   grid-template-columns: 1fr 1.35fr 1fr;
