@@ -431,6 +431,12 @@ body {
   text-align: center;
 }
 
+.form-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .back-link {
   font-size: 16px;
   color: var(--text);
