@@ -1,6 +1,9 @@
 :root {
   --green: #7b8f74;
-  --green-text: #5fa83f;
+  --green-text: #3f7f27;
+  --green-dark: #4f5f4a;
+  --success: #1a7a43;
+  --error: #c0392b;
   --cream: #fff7dd;
   --white: #ffffff;
   --text: #111111;
@@ -15,6 +18,9 @@
   --text: #f1f1f1;
   --grey: #3a3f37;
   --green: #4f5f4a;
+  --green-text: #5fa83f;
+  --success: #4cc584;
+  --error: #ff8a80;
 }
 
 body,
@@ -26,7 +32,7 @@ body,
 }
 
 html {
-  scrollbar-gutter: stable;
+  overflow-y: scroll;
 }
 
 * {
@@ -138,8 +144,6 @@ body {
   background:
     url("/images/hero.jpg") center / cover no-repeat,
     #8a6a50;
-  background-size: 1500px;
-  background-repeat: repeat-x;
   border-bottom: 8px solid var(--green);
 }
 
@@ -241,6 +245,12 @@ body {
   background: #d9c9a8;
 }
 
+.card h3,
+.recipe-name,
+.green-box {
+  overflow-wrap: anywhere;
+}
+
 .card h3 {
   font-size: 0.95rem;
   font-weight: 400;
@@ -309,7 +319,7 @@ body {
   gap: 0.7rem;
   padding: 1.5rem;
   border-radius: 10px;
-  background: var(--green);
+  background: var(--green-dark);
   color: var(--white);
   text-align: center;
 }
@@ -322,7 +332,7 @@ body {
 
 .login-error {
   margin: 0;
-  color: #ffb4b4;
+  color: #ffd6d6;
   font-size: 0.9rem;
 }
 
@@ -353,8 +363,8 @@ body {
 }
 
 .btn-primary {
-  background: var(--green-text);
-  color: var(--white);
+  background: #27c46f;
+  color: #111111;
 }
 
 .btn-secondary {
@@ -449,17 +459,13 @@ html:not([data-logged-in]) .logged-in-only {
 /* ---------- Likes / favourites page titles ---------- */
 .page-title {
   text-align: center;
-  font-size: 2.5rem;
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
   font-weight: normal;
   margin: 1rem 0 2rem;
 }
 
-.second-line {
-  padding-left: 80px;
-}
-
 .green {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 /* ---------- Profile + add recipe pages ---------- */
@@ -546,6 +552,7 @@ html[data-loading] .form-layout {
 
 .pic-box {
   width: 300px;
+  max-width: 100%;
   height: 230px;
   border-radius: 6px;
   font-weight: bold;
@@ -553,6 +560,7 @@ html[data-loading] .form-layout {
 
 .fields {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -592,7 +600,7 @@ html[data-loading] .form-layout {
 }
 
 .three-cols {
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .two-cols {
@@ -603,8 +611,9 @@ html[data-loading] .form-layout {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  flex-wrap: wrap;
   gap: 15px;
-  margin-top: 25px;
+  margin-top: 10px;
 }
 
 .btn-green,
@@ -638,8 +647,14 @@ html[data-loading] .form-layout {
 }
 
 .form-message {
-  color: #27a35e;
+  flex-basis: 100%;
+  text-align: right;
+  color: var(--success);
   font-weight: bold;
+}
+
+.form-message.error {
+  color: var(--error);
 }
 
 .bottom-strip {
@@ -709,7 +724,7 @@ html[data-loading] .form-layout {
 .error-message {
   text-align: center;
   margin-top: 10px;
-  color: #d9534f;
+  color: var(--error);
   font-weight: bold;
 }
 
@@ -769,10 +784,15 @@ footer {
   padding: 10px 0 20px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .form-layout {
     flex-direction: column;
     gap: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .form-layout {
     padding: 25px 16px;
   }
 

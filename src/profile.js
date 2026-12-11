@@ -1,6 +1,6 @@
 // profile page (must be logged in)
 // TODO: save to the database, only localStorage for now
-import {requireLogin, setupTheme} from "./common.js";
+import {requireLogin, setupTheme, showMessage} from "./common.js";
 
 setupTheme();
 requireLogin();
@@ -8,7 +8,6 @@ requireLogin();
 const form = document.getElementById("profile-form");
 const picInput = document.getElementById("pic-input");
 const picCircle = document.getElementById("pic-circle");
-const message = document.getElementById("message");
 
 let profile;
 try {
@@ -53,8 +52,8 @@ form.addEventListener("submit", (e) => {
 
   try {
     localStorage.setItem("profile", JSON.stringify(profile));
-    message.textContent = "Profile updated!";
+    showMessage("Profile updated!");
   } catch {
-    message.textContent = "Picture is too big, try a smaller one.";
+    showMessage("Picture is too big, try a smaller one.", true);
   }
 });

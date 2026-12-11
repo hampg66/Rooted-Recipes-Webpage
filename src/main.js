@@ -28,7 +28,7 @@ const cached = cachedRecipes();
 const state = {
   recipes: cached && [...cached, ...sampleRecipes], // null until loaded
   loggedIn: wasLoggedIn(),
-  search: "",
+  search: new URLSearchParams(window.location.search).get("search") ?? "",
   category: null,
   liked: loadSet("likes"),
   saved: loadSet("favourites"),
@@ -183,6 +183,7 @@ categoryList?.addEventListener("click", (e) => {
   renderRecipes();
 });
 
+searchInput.value = state.search;
 searchInput.addEventListener("input", (e) => {
   state.search = e.target.value;
   renderRecipes();

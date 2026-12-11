@@ -53,6 +53,12 @@ export function renderHeader(loggedIn) {
   }
 }
 
+export function showMessage(text, isError = false) {
+  const message = document.getElementById("message");
+  message.textContent = text;
+  message.classList.toggle("error", isError);
+}
+
 // ---------- Likes and favourites ----------
 // TODO: save these to the database once we have API routes for them
 export function loadSet(key) {

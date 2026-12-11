@@ -147,5 +147,87 @@ describe("Recipe cards", () => {
   });
 });
 
+describe("Searching from the recipe page", () => {
+  it("shows the results on the home page", () => {
+    cy.visit("/recipe.html?id=1");
+    cy.get("#search").type("sushi{enter}");
+    cy.location("search").should("eq", "?search=sushi");
+    cy.get("#search").should("have.value", "sushi");
+    cy.get(".card").should("have.length", 1);
+    cy.get(".card h3").should("have.text", "Crispy Sushi Roll");
+  });
+
+  it("does nothing if the search is empty", () => {
+    cy.visit("/recipe.html?id=1");
+    cy.get("#search").type("{enter}");
+    cy.location("pathname").should("match", /\/recipe(\.html)?$/);
+  });
+});
+
+describe("Pages fit the screen", () => {
+  const fits = () =>
+    cy.document().should((doc) => {
+      expect(doc.documentElement.scrollWidth).to.be.at.most(
+        doc.documentElement.clientWidth,
+      );
+    });
+
+  beforeEach(() => {
+    asUser();
+  });
+
+  [320, 375, 768, 1024].forEach((width) => {
+    it(`at ${width} pixels`, () => {
+      cy.viewport(width, 800);
+      ["/", "/recipe.html?id=1", "/add-recipe.html", "/profile.html"].forEach(
+        (path) => {
+          cy.visit(path);
+          fits();
+        },
+      );
+    });
+
+    it(`at ${width} pixels with very long words in a recipe`, () => {
+      const word = "Supercalifragilistic".repeat(5);
+      const id = "65f000000000000000000001";
+      const recipe = {
+        id,
+        title: word,
+        description: word,
+        ingredients: [{name: word}],
+        steps: [{instruction: word}],
+      };
+      cy.intercept("GET", "/api/recipes", {body: [recipe]});
+      cy.intercept("GET", `/api/recipes/${id}`, {body: recipe});
+      cy.viewport(width, 800);
+      cy.visit(`/recipe.html?id=${id}`);
+      cy.get("#recipe-name").should("have.text", word);
+      fits();
+      cy.get(".green-box").each(($box) => {
+        expect($box[0].scrollWidth).to.be.at.most($box[0].clientWidth);
+      });
+      cy.visit("/");
+      cy.contains(".card", word).should("exist");
+      fits();
+    });
+  });
+});
+
+describe("Form messages", () => {
+  it("are red for errors and not for successes", () => {
+    asUser();
+    cy.visit("/add-recipe.html");
+    cy.get("#title").type("Toast");
+    cy.intercept("POST", "/api/recipes", {statusCode: 500, body: {}});
+    cy.contains("button", "Add Publicly").click();
+    cy.get("#message").should("have.class", "error");
+    cy.intercept("POST", "/api/recipes", {statusCode: 201, body: {}});
+    cy.contains("button", "Add Publicly").click();
+    cy.get("#message")
+      .should("contain.text", "added publicly")
+      .and("not.have.class", "error");
+  });
+});
+
 // keeps this file's variables separate from the other tests
 export {};

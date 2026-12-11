@@ -1,6 +1,6 @@
 // add recipe page, also edits one
 // TODO: upload the picture functionality
-import {api, requireLogin, setupTheme} from "./common.js";
+import {api, requireLogin, setupTheme, showMessage} from "./common.js";
 import {categories, clearRecipeCache, resized} from "./data.js";
 
 setupTheme();
@@ -11,7 +11,6 @@ const editId = new URLSearchParams(window.location.search).get("id");
 const form = document.getElementById("recipe-form");
 const picInput = document.getElementById("pic-input");
 const picBox = document.getElementById("pic-box");
-const message = document.getElementById("message");
 
 for (const {name} of categories) form.elements.category.add(new Option(name));
 
@@ -88,7 +87,7 @@ async function startEditing() {
       `/api/recipes/${encodeURIComponent(editId)}`,
     );
     if (status === 404 || (ok && !body?.is_owner)) {
-      message.textContent = "You can only edit your own recipes.";
+      showMessage("You can only edit your own recipes.", true);
       return;
     }
     if (!ok) throw new Error(`status ${status}`);
@@ -96,7 +95,7 @@ async function startEditing() {
     disableButtons(false);
   } catch (error) {
     console.error("Could not load recipe:", error);
-    message.textContent = "Could not load this recipe. Please try again later.";
+    showMessage("Could not load this recipe. Please try again later.", true);
   } finally {
     delete document.documentElement.dataset.loading;
   }
@@ -139,7 +138,7 @@ form.addEventListener("submit", async (e) => {
 
   // stop a second click from saving twice
   disableButtons(true);
-  message.textContent = "Saving...";
+  showMessage("Saving...");
 
   const error = await saveRecipe({
     title: fields.title.value.trim(),
@@ -159,7 +158,7 @@ form.addEventListener("submit", async (e) => {
 
   disableButtons(false);
   if (error) {
-    message.textContent = error; // keep what was typed
+    showMessage(error, true); // keep what was typed
     return;
   }
 
@@ -169,9 +168,9 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  message.textContent =
+  const added =
     privacy === "public" ? "Recipe added publicly!" : "Recipe added privately!";
-  if (hasPicture) message.textContent += " Pictures can't be saved yet.";
+  showMessage(hasPicture ? `${added} Pictures can't be saved yet.` : added);
   form.reset();
   picBox.style.backgroundImage = "";
   picBox.textContent = "Add image";

@@ -111,6 +111,14 @@ deleteBtn.addEventListener("click", async () => {
   document.getElementById("owner-message").textContent = error;
 });
 
+// ---------- Search ----------
+// searches from the home page
+document.getElementById("search").addEventListener("keydown", (e) => {
+  const term = e.target.value.trim();
+  if (e.key !== "Enter" || !term) return;
+  window.location.href = `index.html?search=${encodeURIComponent(term)}`;
+});
+
 // ---------- Header ----------
 let loggedIn = wasLoggedIn();
 const loginBtn = document.getElementById("login-btn");
