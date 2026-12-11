@@ -49,6 +49,12 @@ const recipeSchema = new mongoose.Schema(
       default: "",
     },
 
+    // one of the category tiles on the home page
+    category: {
+      type: String,
+      default: null,
+    },
+
     privacy: {
       type: String,
       enum: ["public", "private"],

@@ -1,10 +1,12 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const crypto = require("node:crypto");
 const {promisify} = require("node:util");
 const {connectDB} = require("./config/database");
 const {buildIndexes} = require("./models");
 const UserModel = require("./models/users");
 const Profile = require("./models/profiles");
+const Recipe = require("./models/recipes");
 const Session = require("./models/session");
 const app = express();
 
@@ -284,7 +286,52 @@ app.post("/api/logout", async (req, res) => {
   return res.status(204).end();
 });
 
-// Any unexpected error (for example the database being down) becomes a generic JSON 500
+// ---------- Recipes ----------
+// null also matches recipes with no privacy field
+const PUBLIC_ONLY = {privacy: {$in: ["public", null]}};
+
+// Recipes added by hand in Atlas skip the validation
+function recipeSummary(doc) {
+  return {
+    id: String(doc._id),
+    title: String(doc.title ?? "Untitled recipe"),
+    category: doc.category ?? null,
+    thumbnail_url: doc.thumbnail_url ?? null,
+  };
+}
+
+function recipeDetails(doc) {
+  return {
+    ...recipeSummary(doc),
+    description: doc.description ?? "",
+    prep_time_minutes: doc.prepTimeMinutes ?? 0,
+    cook_time_minutes: doc.cookTimeMinutes ?? 0,
+    servings: doc.servings ?? 1,
+    ingredients: doc.ingredients ?? [],
+    steps: doc.steps ?? [],
+  };
+}
+
+// every public recipe, newest first
+app.get("/api/recipes", async (req, res) => {
+  const docs = await Recipe.find(PUBLIC_ONLY)
+    .select("title category thumbnail_url")
+    .sort({_id: -1})
+    .lean();
+  res.json(docs.map(recipeSummary));
+});
+
+// a private recipe gets the same 404 as a missing one, so its still private
+app.get("/api/recipes/:id", async (req, res) => {
+  const {id} = req.params;
+  const doc = mongoose.isValidObjectId(id)
+    ? await Recipe.findOne({_id: id, ...PUBLIC_ONLY}).lean()
+    : null;
+  if (!doc) return res.status(404).json({error: "Recipe not found."});
+  return res.json(recipeDetails(doc));
+});
+
+// Any unexpected error
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({error: "Something went wrong. Please try again."});

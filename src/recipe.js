@@ -1,23 +1,20 @@
 // recipe page, e.g. recipe.html?id=1
-import {recipes} from "./data.js";
+import {fetchRecipe} from "./data.js";
 import {isLoggedIn, logout, renderHeader, setupTheme} from "./common.js";
 
-const id = Number(new URLSearchParams(window.location.search).get("id"));
-const recipe = recipes.find((r) => r.id === id);
+const id = new URLSearchParams(window.location.search).get("id") ?? "";
 const nameEl = document.getElementById("recipe-name");
 
-if (!recipe) {
-  nameEl.textContent = "Recipe not found";
-} else {
+function showRecipe(recipe) {
   document.title = `${recipe.title} - Rooted Recipes`;
   nameEl.textContent = recipe.title;
 
   const img = document.getElementById("recipe-img");
-  img.src = recipe.image;
-  img.alt = recipe.title;
   img.onerror = () => {
     img.style.visibility = "hidden";
   };
+  img.src = recipe.image; // an empty src also fires onerror
+  img.alt = recipe.title;
 
   // using textContent instead of innerHTML so the text can't inject HTML
   const ingredientList = document.getElementById("ingredients");
@@ -37,6 +34,18 @@ if (!recipe) {
   }
 }
 
+async function loadRecipe() {
+  nameEl.textContent = "Loading...";
+  try {
+    const recipe = id ? await fetchRecipe(id) : null;
+    if (recipe) showRecipe(recipe);
+    else nameEl.textContent = "Recipe not found";
+  } catch (error) {
+    console.error(error);
+    nameEl.textContent = "Could not load this recipe. Please try again later.";
+  }
+}
+
 // ---------- Header ----------
 let loggedIn = false;
 const loginBtn = document.getElementById("login-btn");
@@ -52,7 +61,11 @@ loginBtn.addEventListener("click", async () => {
 });
 
 setupTheme();
-isLoggedIn().then((ok) => {
-  loggedIn = ok;
-  renderHeader(ok);
-});
+
+async function start() {
+  // one request at a time
+  await loadRecipe();
+  loggedIn = await isLoggedIn();
+  renderHeader(loggedIn);
+}
+start();

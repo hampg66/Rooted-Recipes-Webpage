@@ -19,6 +19,15 @@ Cypress.Commands.add("stubApi", () => {
     body: {role: "Guest"},
   }).as("account");
 
+  // pages only show sample
+  cy.intercept("GET", "/api/recipes", {statusCode: 200, body: []}).as(
+    "recipes",
+  );
+  cy.intercept("GET", "/api/recipes/*", {
+    statusCode: 404,
+    body: {error: "Recipe not found."},
+  }).as("recipe");
+
   cy.intercept("POST", "/api/login", (req) => {
     req.reply({
       statusCode: 200,

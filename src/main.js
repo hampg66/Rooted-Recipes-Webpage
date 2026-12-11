@@ -1,5 +1,5 @@
 // used by index.html, likes.html and favourites.html
-import {categories, recipes} from "./data.js";
+import {categories, fetchRecipes, sampleRecipes} from "./data.js";
 import {
   api,
   hideBrokenImages,
@@ -17,6 +17,7 @@ const page = document.body.dataset.page ?? "home";
 
 // ---------- State ----------
 const state = {
+  recipes: sampleRecipes, // the ones from the database are added once they load
   loggedIn: false,
   search: "",
   category: null,
@@ -73,9 +74,20 @@ function renderCategories() {
     .join("");
 }
 
+function escapeHtml(text) {
+  const entities = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  };
+  return String(text).replace(/[&<>"']/g, (c) => entities[c]);
+}
+
 function renderRecipes() {
   const term = state.search.toLowerCase();
-  const visible = recipes.filter(
+  const visible = state.recipes.filter(
     (r) =>
       r.title.toLowerCase().includes(term) &&
       (!state.category || r.category === state.category) &&
@@ -86,10 +98,10 @@ function renderRecipes() {
   recipeGrid.innerHTML = visible
     .map(
       (r) => `
-      <article class="card" data-id="${r.id}">
-        <a href="recipe.html?id=${r.id}" class="card-link">
-          <img src="${r.image}" alt="${r.title}" />
-          <h3>${r.title}</h3>
+      <article class="card" data-id="${escapeHtml(r.id)}">
+        <a href="recipe.html?id=${encodeURIComponent(r.id)}" class="card-link">
+          <img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" />
+          <h3>${escapeHtml(r.title)}</h3>
         </a>
         <button class="icon-btn bookmark ${state.saved.has(r.id) ? "on" : ""}" data-action="save" aria-label="Save recipe">${bookmarkIcon}</button>
         <button class="icon-btn heart ${state.liked.has(r.id) ? "on" : ""}" data-action="like" aria-label="Like recipe">${heartIcon}</button>
@@ -130,7 +142,8 @@ searchInput.addEventListener("input", (e) => {
 recipeGrid.addEventListener("click", (e) => {
   const btn = e.target.closest(".icon-btn");
   if (!btn) return; // the card itself is a link
-  const id = Number(btn.closest(".card").dataset.id);
+  const cardId = btn.closest(".card").dataset.id;
+  const {id} = state.recipes.find((r) => String(r.id) === cardId);
 
   if (!state.loggedIn) {
     openModal();
@@ -275,8 +288,18 @@ if (signupModal) setupSignupModal();
 renderCategories();
 renderRecipes();
 
+async function loadRecipes() {
+  state.recipes = [...(await fetchRecipes()), ...sampleRecipes];
+  renderRecipes();
+}
+
+// Wait for the account before loading recipes
 if (page === "home") {
-  loadAccount();
+  loadAccount().then(loadRecipes);
 } else {
-  requireLogin().then((ok) => ok && setLoggedIn(true));
+  requireLogin().then((ok) => {
+    if (!ok) return;
+    setLoggedIn(true);
+    loadRecipes();
+  });
 }
