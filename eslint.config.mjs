@@ -21,6 +21,7 @@ export default [
     // front-end files use import/export, the back end uses require
     files: [
       "src/main.js",
+      "src/comments.js",
       "src/common.js",
       "src/data.js",
       "src/recipe.js",

@@ -1,4 +1,5 @@
 // recipe page, e.g. recipe.html?id=1
+import {loadComments, showCommentForm} from "./comments.js";
 import {clearRecipeCache, fetchRecipe, resized} from "./data.js";
 import {
   api,
@@ -74,9 +75,11 @@ async function loadRecipe() {
     const recipe = id ? await fetchRecipe(id) : null;
     if (recipe) showRecipe(recipe);
     else nameEl.textContent = "Recipe not found";
+    return recipe;
   } catch (error) {
     console.error(error);
     nameEl.textContent = "Could not load this recipe. Please try again later.";
+    return null;
   }
 }
 
@@ -137,8 +140,13 @@ setupTheme();
 
 async function start() {
   // one request at a time
-  await loadRecipe();
+  const recipe = await loadRecipe();
   loggedIn = await isLoggedIn();
   renderHeader(loggedIn);
+
+  // the sample recipes can't currently be commented on
+  if (typeof recipe?.id !== "string") return;
+  showCommentForm(loggedIn);
+  await loadComments(recipe.id);
 }
 start();

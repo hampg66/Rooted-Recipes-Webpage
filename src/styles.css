@@ -778,6 +778,80 @@ html[data-loading] .form-layout {
   object-fit: cover;
 }
 
+/* ---------- Comments ---------- */
+.comments-heading {
+  font-size: 22px;
+  margin-bottom: 15px;
+}
+
+.comments {
+  list-style: none;
+}
+
+.comment {
+  padding: 15px 0;
+  border-top: 1px solid var(--grey);
+  overflow-wrap: anywhere;
+}
+
+.comments,
+.no-comments {
+  margin-top: 20px;
+}
+
+.comment-top {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.comment-text {
+  white-space: pre-line;
+}
+
+.comment-label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.comment-box {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--grey);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.comment-actions .btn-green,
+.comment-actions .btn-grey {
+  padding: 8px 24px;
+  font-size: 16px;
+}
+
+.comment-btn {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#comment-login a {
+  color: inherit;
+}
+
 footer {
   text-align: center;
   font-size: 12px;

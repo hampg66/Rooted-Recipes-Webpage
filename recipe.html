@@ -99,6 +99,36 @@
         </div>
         <p id="owner-message" class="error-message" role="alert"></p>
       </div>
+
+      <section
+        id="comments-section"
+        class="recipe-panel"
+        aria-labelledby="comments-heading"
+        hidden
+      >
+        <h2 id="comments-heading" class="comments-heading">Comments</h2>
+
+        <form id="comment-form" hidden>
+          <label for="comment-input" class="comment-label">Add a comment</label>
+          <textarea
+            id="comment-input"
+            class="comment-box"
+            rows="3"
+            maxlength="1000"
+            required
+          ></textarea>
+          <div class="comment-actions">
+            <button type="submit" class="btn-green">Post comment</button>
+          </div>
+        </form>
+        <p id="comment-login" hidden>
+          <a href="index.html">Log in</a> to add a comment.
+        </p>
+
+        <p id="comment-message" class="error-message" role="alert"></p>
+        <p id="no-comments" class="no-comments" hidden>No comments yet.</p>
+        <ul id="comments" class="comments"></ul>
+      </section>
     </main>
 
     <footer>&copy; 2026 Rooted Recipes · Apache 2.0 licence</footer>

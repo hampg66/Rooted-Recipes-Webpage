@@ -11,8 +11,7 @@ declare global {
   }
 }
 
-// Default responses for the whole API. Individual tests override any of these
-// by calling cy.intercept again (the most recently defined intercept wins).
+// Default responses for the whole API.
 Cypress.Commands.add("stubApi", () => {
   cy.intercept("GET", "/api/account", {
     statusCode: 200,
@@ -30,6 +29,11 @@ Cypress.Commands.add("stubApi", () => {
     statusCode: 404,
     body: {error: "Recipe not found."},
   }).as("recipe");
+
+  cy.intercept("GET", "/api/recipes/*/comments", {
+    statusCode: 200,
+    body: [],
+  }).as("comments");
 
   cy.intercept("POST", "/api/login", (req) => {
     req.reply({
