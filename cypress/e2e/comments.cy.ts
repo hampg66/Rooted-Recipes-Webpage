@@ -80,13 +80,11 @@ describe("Reading comments", () => {
     cy.get("#recipe-name").should("have.text", "Fluffy American Pancakes");
   });
 
-  it("are not shown on sample or missing recipes", () => {
-    ["1", "65f000000000000000000009"].forEach((other) => {
-      cy.visit(`/recipe.html?id=${other}`);
-      cy.wait("@account");
-      cy.get("#recipe-name").should("not.have.text", "Loading...");
-      cy.get("#comments-section").should("not.be.visible");
-    });
+  it("are not shown on missing recipes", () => {
+    cy.visit("/recipe.html?id=65f000000000000000000009");
+    cy.wait("@account");
+    cy.get("#recipe-name").should("have.text", "Recipe not found");
+    cy.get("#comments-section").should("not.be.visible");
   });
 });
 

@@ -1,11 +1,5 @@
 // used by index.html, likes.html and favourites.html
-import {
-  cachedRecipes,
-  categories,
-  fetchRecipes,
-  resized,
-  sampleRecipes,
-} from "./data.js";
+import {cachedRecipes, categories, fetchRecipes, resized} from "./data.js";
 import {
   api,
   hideBrokenImages,
@@ -23,10 +17,8 @@ import {
 const page = document.body.dataset.page ?? "home";
 
 // ---------- State ----------
-const cached = cachedRecipes();
-
 const state = {
-  recipes: cached && [...cached, ...sampleRecipes], // null until loaded
+  recipes: cachedRecipes(), // null until loaded
   loggedIn: wasLoggedIn(),
   search: new URLSearchParams(window.location.search).get("search") ?? "",
   category: null,
@@ -43,6 +35,7 @@ const bookmarkIcon = `<svg viewBox="0 0 24 24" stroke-width="2"><path d="M6 2h12
 const categoryList = document.getElementById("categories");
 const recipeGrid = document.getElementById("recipes");
 const noResults = document.getElementById("no-results");
+const noResultsText = noResults.textContent;
 const searchInput = document.getElementById("search");
 const loginBtn = document.getElementById("login-btn");
 const modal = document.getElementById("login-modal");
@@ -341,7 +334,12 @@ renderCategories();
 renderRecipes();
 
 async function loadRecipes() {
-  state.recipes = [...(await fetchRecipes()), ...sampleRecipes];
+  const recipes = await fetchRecipes();
+  state.recipes = recipes ?? cachedRecipes() ?? [];
+  noResults.textContent =
+    recipes || state.recipes.length > 0
+      ? noResultsText
+      : "Could not load the recipes. Please try again later.";
   renderRecipes();
 }
 

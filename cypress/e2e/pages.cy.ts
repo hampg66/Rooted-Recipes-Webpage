@@ -1,5 +1,4 @@
 // tests for the recipe, likes, favourites, profile and add recipe pages
-// (API is stubbed so the backend doesn't need to be running)
 
 const asUser = () =>
   cy
@@ -12,7 +11,7 @@ describe("Recipe page", () => {
   });
 
   it("shows the ingredients and instructions for the recipe in the URL", () => {
-    cy.visit("/recipe.html?id=2");
+    cy.visit("/recipe.html?id=66b00000000000000000000b");
     cy.get("#recipe-name").should("have.text", "Crispy Sushi Roll");
     cy.title().should("eq", "Crispy Sushi Roll - Rooted Recipes");
     cy.get("#ingredients li").should("have.length", 8);
@@ -26,12 +25,12 @@ describe("Recipe page", () => {
   });
 
   it("only shows the account links to a logged-in user", () => {
-    cy.visit("/recipe.html?id=1");
+    cy.visit("/recipe.html?id=66b00000000000000000000c");
     cy.wait("@account");
     cy.get(".logged-in-only").should("not.be.visible");
 
     asUser();
-    cy.visit("/recipe.html?id=1");
+    cy.visit("/recipe.html?id=66b00000000000000000000c");
     cy.wait("@account");
     cy.get('.site-nav a[href="likes.html"]').should("be.visible");
     cy.get("#login-btn").should("have.text", "Logout");
@@ -119,7 +118,7 @@ describe("Profile and add recipe forms", () => {
 
     [
       "/",
-      "/recipe.html?id=1",
+      "/recipe.html?id=66b00000000000000000000c",
       "/likes.html",
       "/favourites.html",
       "/add-recipe.html",

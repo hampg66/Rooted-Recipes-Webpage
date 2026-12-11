@@ -120,11 +120,11 @@ describe("Private recipes", () => {
     );
 
     cy.visit("/");
-    cy.get(".card").should("have.length", 7);
+    cy.get("#no-results").should("be.visible");
     cy.login();
     cy.get(".card h3").first().should("have.text", "🔒 Secret");
     cy.get("#login-btn").click();
-    cy.get(".card").should("have.length", 7);
+    cy.get("#no-results").should("be.visible");
     cy.contains("Secret").should("not.exist");
   });
 });

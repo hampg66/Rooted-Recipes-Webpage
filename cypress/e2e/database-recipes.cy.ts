@@ -8,7 +8,10 @@ describe("Recipes from the database", () => {
     cy.stubApi();
     cy.intercept("GET", "/api/recipes", {
       statusCode: 200,
-      body: [{id, title, category: "Pasta", thumbnail_url: null}],
+      body: [
+        {id, title, category: "Pasta", thumbnail_url: null},
+        {id: "65f000000000000000000002", title: "Salad", category: "Vegan"},
+      ],
     }).as("recipes");
     cy.intercept("GET", `/api/recipes/${id}`, {
       statusCode: 200,
@@ -30,20 +33,22 @@ describe("Recipes from the database", () => {
     }).as("recipe");
   });
 
-  it("shows them on the home page before the sample recipes", () => {
+  it("shows them on the home page in order", () => {
     cy.visit("/");
-    cy.get(".card").should("have.length", 8);
+    cy.get(".card").should("have.length", 2);
     cy.get(".card h3").first().should("have.text", title);
     cy.get(".card h3 b").should("not.exist");
   });
 
   it("includes them in search and category filters", () => {
     cy.visit("/");
-    cy.get(".card").should("have.length", 8);
-    cy.get('[data-category="Pasta"]').click();
     cy.get(".card").should("have.length", 2);
-    cy.get("#search").type("lasagne");
-    cy.get(".card").should("have.length", 1);
+    cy.get('[data-category="Pasta"]').click();
+    cy.get(".card h3").should("have.text", title);
+    cy.get("#search").type("salad");
+    cy.get("#no-results").should("be.visible");
+    cy.get('[data-category="Pasta"]').click();
+    cy.get(".card h3").should("have.text", "Salad");
   });
 
   it("opens the recipe page with its ingredients and steps", () => {
@@ -83,15 +88,9 @@ describe("Recipes from the database", () => {
     cy.get("#recipe-description").should("not.be.visible");
   });
 
-  it("shows no details line on the sample recipes, which have none", () => {
-    cy.visit("/recipe.html?id=1");
-    cy.get("#recipe-name").should("have.text", "Cheesy Spaghetti");
-    cy.get("#recipe-details").should("not.be.visible");
-  });
-
   it("can be liked and then shows on the likes page", () => {
     cy.visit("/");
-    cy.get(".card").should("have.length", 8);
+    cy.get(".card").should("have.length", 2);
     cy.login();
     cy.get(".card").first().find('[aria-label="Like recipe"]').click();
     cy.intercept("GET", "/api/account", {body: {role: "User"}});
@@ -99,11 +98,12 @@ describe("Recipes from the database", () => {
     cy.get(".card h3").should("have.length", 1).and("have.text", title);
   });
 
-  it("still shows the sample recipes when the API fails", () => {
+  it("says so when the recipes can't be loaded", () => {
     cy.intercept("GET", "/api/recipes", {statusCode: 503, body: {}}).as("down");
     cy.visit("/");
     cy.wait("@down");
-    cy.get(".card").should("have.length", 7);
+    cy.get(".card").should("not.exist");
+    cy.get("#no-results").should("contain.text", "Could not load the recipes");
   });
 
   it("says so when a recipe page can't reach the server", () => {

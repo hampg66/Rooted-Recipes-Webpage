@@ -40,12 +40,6 @@ describe("Edit and delete buttons", () => {
     cy.get("#recipe-name").should("have.text", recipe.title);
     cy.get("#owner-actions").should("not.be.visible");
   });
-
-  it("are hidden on the sample recipes", () => {
-    cy.visit("/recipe.html?id=1");
-    cy.get("#recipe-name").should("have.text", "Cheesy Spaghetti");
-    cy.get("#owner-actions").should("not.be.visible");
-  });
 });
 
 describe("Editing a recipe", () => {

@@ -1,5 +1,22 @@
 /// <reference types="cypress" />
 
+import sampleRecipes from "../../scripts/sample-recipes.json";
+
+const recipes = sampleRecipes.map((r) => ({
+  id: r._id,
+  title: r.title,
+  category: r.category,
+  privacy: r.privacy,
+  thumbnail_url: null,
+  is_owner: false,
+  description: "",
+  prep_time_minutes: r.prepTimeMinutes,
+  cook_time_minutes: r.cookTimeMinutes,
+  servings: r.servings,
+  ingredients: r.ingredients,
+  steps: r.steps,
+}));
+
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -19,15 +36,16 @@ Cypress.Commands.add("stubApi", () => {
   }).as("account");
 
   // pages only show sample
-  cy.intercept("GET", "/api/recipes", {statusCode: 200, body: []}).as(
+  cy.intercept("GET", "/api/recipes", {statusCode: 200, body: recipes}).as(
     "recipes",
   );
   cy.intercept("POST", "/api/recipes", {statusCode: 201, body: {}}).as(
     "createRecipe",
   );
-  cy.intercept("GET", "/api/recipes/*", {
-    statusCode: 404,
-    body: {error: "Recipe not found."},
+  cy.intercept("GET", "/api/recipes/*", (req) => {
+    const recipe = recipes.find((r) => req.url.endsWith(`/${r.id}`));
+    if (recipe) req.reply({statusCode: 200, body: recipe});
+    else req.reply({statusCode: 404, body: {error: "Recipe not found."}});
   }).as("recipe");
 
   cy.intercept("GET", "/api/recipes/*/comments", {

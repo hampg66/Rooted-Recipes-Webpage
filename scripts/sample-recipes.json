@@ -1,0 +1,456 @@
+[
+  {
+    "_id": "66b00000000000000000000c",
+    "user_id": "66a000000000000000000001",
+    "title": "Cheesy Spaghetti",
+    "category": "Pasta",
+    "privacy": "public",
+    "prepTimeMinutes": 10,
+    "cookTimeMinutes": 20,
+    "servings": 4,
+    "ingredients": [
+      {
+        "quantity": "12",
+        "unit": "ounces",
+        "name": "spaghetti noodles"
+      },
+      {
+        "quantity": "¼",
+        "unit": "cup",
+        "name": "butter"
+      },
+      {
+        "quantity": "3",
+        "unit": "tablespoons",
+        "name": "all-purpose flour"
+      },
+      {
+        "quantity": "2",
+        "unit": "cups",
+        "name": "milk"
+      },
+      {
+        "quantity": "2",
+        "unit": "teaspoons",
+        "name": "Dijon mustard"
+      },
+      {
+        "quantity": "2",
+        "unit": "ounces",
+        "name": "cream cheese"
+      },
+      {
+        "quantity": "2",
+        "unit": "cups",
+        "name": "sharp cheddar cheese (shredded)"
+      },
+      {
+        "quantity": "1",
+        "unit": "cup",
+        "name": "white cheddar cheese (shredded)"
+      },
+      {
+        "quantity": "",
+        "unit": "",
+        "name": "Salt and black pepper to taste"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Boil the Pasta: Bring a large pot of salted water to a rolling boil. Add the spaghetti and cook until al dente (usually about 1-2 minutes less than the package instructions)."
+      },
+      {
+        "instruction": "Reserve Water: Before draining, scoop out about 1 cup of starchy pasta water, then drain the spaghetti."
+      },
+      {
+        "instruction": "Make the Roux: In a large pan over medium heat, melt the butter, then whisk in the flour and cook for 1 minute."
+      },
+      {
+        "instruction": "Make the Sauce: Slowly pour in the milk, whisking all the time, and let it come to a gentle simmer until it thickens."
+      },
+      {
+        "instruction": "Melt the Cheeses: Turn the heat to low. Stir in the mustard and cream cheese, then gradually add the cheddar, stirring until the sauce is smooth."
+      },
+      {
+        "instruction": "Combine: Add the cooked spaghetti into the cheese sauce. Toss well with tongs, adding extra pasta water a little at a time if the sauce is too thick."
+      },
+      {
+        "instruction": "Season and Serve: Season with salt and pepper, garnish with parsley if desired, and serve right away."
+      }
+    ]
+  },
+  {
+    "_id": "66b00000000000000000000b",
+    "user_id": "66a000000000000000000002",
+    "title": "Crispy Sushi Roll",
+    "category": "Fish",
+    "privacy": "public",
+    "prepTimeMinutes": 30,
+    "cookTimeMinutes": 10,
+    "servings": 4,
+    "ingredients": [
+      {
+        "quantity": "2",
+        "unit": "cups",
+        "name": "sushi rice (cooked)"
+      },
+      {
+        "quantity": "3",
+        "unit": "tablespoons",
+        "name": "rice vinegar"
+      },
+      {
+        "quantity": "4",
+        "unit": "sheets",
+        "name": "nori"
+      },
+      {
+        "quantity": "200",
+        "unit": "grams",
+        "name": "salmon (sliced)"
+      },
+      {
+        "quantity": "1",
+        "unit": "",
+        "name": "cucumber (cut into strips)"
+      },
+      {
+        "quantity": "1",
+        "unit": "cup",
+        "name": "panko breadcrumbs"
+      },
+      {
+        "quantity": "2",
+        "unit": "",
+        "name": "eggs (beaten)"
+      },
+      {
+        "quantity": "",
+        "unit": "",
+        "name": "Oil for frying"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Season the Rice: Mix the rice vinegar into the warm rice and let it cool."
+      },
+      {
+        "instruction": "Fill the Nori: Spread a thin layer of rice over a nori sheet and add salmon and cucumber along one edge."
+      },
+      {
+        "instruction": "Roll: Roll it up tightly using a bamboo mat."
+      },
+      {
+        "instruction": "Coat: Dip each roll in beaten egg, then roll it in panko."
+      },
+      {
+        "instruction": "Fry: Fry in hot oil for 2-3 minutes until golden."
+      },
+      {
+        "instruction": "Slice and Serve: Cut into pieces and serve with soy sauce."
+      }
+    ]
+  },
+  {
+    "_id": "66b00000000000000000000a",
+    "user_id": "66a000000000000000000003",
+    "title": "Chicken Wrap",
+    "category": "Chicken",
+    "privacy": "public",
+    "prepTimeMinutes": 10,
+    "cookTimeMinutes": 15,
+    "servings": 4,
+    "ingredients": [
+      {
+        "quantity": "2",
+        "unit": "",
+        "name": "chicken breasts"
+      },
+      {
+        "quantity": "4",
+        "unit": "",
+        "name": "tortilla wraps"
+      },
+      {
+        "quantity": "1",
+        "unit": "teaspoon",
+        "name": "paprika"
+      },
+      {
+        "quantity": "1",
+        "unit": "cup",
+        "name": "lettuce (shredded)"
+      },
+      {
+        "quantity": "1",
+        "unit": "",
+        "name": "tomato (diced)"
+      },
+      {
+        "quantity": "½",
+        "unit": "cup",
+        "name": "grated cheese"
+      },
+      {
+        "quantity": "3",
+        "unit": "tablespoons",
+        "name": "mayonnaise"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Season: Rub the chicken with paprika, salt and pepper."
+      },
+      {
+        "instruction": "Cook: Pan fry for 6-7 minutes each side until cooked through, then slice."
+      },
+      {
+        "instruction": "Warm the Wraps: Heat the tortillas in a dry pan for a few seconds."
+      },
+      {
+        "instruction": "Fill: Spread mayonnaise, then add chicken, lettuce, tomato and cheese."
+      },
+      {
+        "instruction": "Wrap and Serve: Fold in the sides, roll up tightly and cut in half."
+      }
+    ]
+  },
+  {
+    "_id": "66b000000000000000000009",
+    "user_id": "66a000000000000000000004",
+    "title": "Chicken Korma",
+    "category": "Chicken",
+    "privacy": "public",
+    "prepTimeMinutes": 10,
+    "cookTimeMinutes": 30,
+    "servings": 4,
+    "ingredients": [
+      {
+        "quantity": "500",
+        "unit": "grams",
+        "name": "chicken (diced)"
+      },
+      {
+        "quantity": "1",
+        "unit": "",
+        "name": "onion (chopped)"
+      },
+      {
+        "quantity": "3",
+        "unit": "cloves",
+        "name": "garlic"
+      },
+      {
+        "quantity": "2",
+        "unit": "tablespoons",
+        "name": "korma paste"
+      },
+      {
+        "quantity": "200",
+        "unit": "ml",
+        "name": "coconut milk"
+      },
+      {
+        "quantity": "2",
+        "unit": "tablespoons",
+        "name": "ground almonds"
+      },
+      {
+        "quantity": "1",
+        "unit": "cup",
+        "name": "basmati rice"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Fry the Onion: Cook the onion and garlic in oil until soft."
+      },
+      {
+        "instruction": "Add the Paste: Stir in the korma paste and cook for 1 minute."
+      },
+      {
+        "instruction": "Cook the Chicken: Add the chicken and cook until sealed."
+      },
+      {
+        "instruction": "Simmer: Pour in the coconut milk and almonds and simmer for 20 minutes."
+      },
+      {
+        "instruction": "Serve: Serve with cooked basmati rice."
+      }
+    ]
+  },
+  {
+    "_id": "66b000000000000000000008",
+    "user_id": "66a000000000000000000005",
+    "title": "Salmon and Rice",
+    "category": "Fish",
+    "privacy": "public",
+    "prepTimeMinutes": 5,
+    "cookTimeMinutes": 20,
+    "servings": 2,
+    "ingredients": [
+      {
+        "quantity": "2",
+        "unit": "",
+        "name": "salmon fillets"
+      },
+      {
+        "quantity": "1",
+        "unit": "cup",
+        "name": "rice"
+      },
+      {
+        "quantity": "1",
+        "unit": "bunch",
+        "name": "asparagus"
+      },
+      {
+        "quantity": "2",
+        "unit": "tablespoons",
+        "name": "soy sauce"
+      },
+      {
+        "quantity": "1",
+        "unit": "tablespoon",
+        "name": "honey"
+      },
+      {
+        "quantity": "1",
+        "unit": "",
+        "name": "lemon"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Cook the Rice: Cook the rice following the packet instructions."
+      },
+      {
+        "instruction": "Make the Glaze: Mix the soy sauce and honey."
+      },
+      {
+        "instruction": "Cook the Salmon: Brush the salmon with glaze and bake at 200°C for 12-15 minutes."
+      },
+      {
+        "instruction": "Cook the Asparagus: Fry the asparagus in a little oil for 4-5 minutes."
+      },
+      {
+        "instruction": "Serve: Plate everything up with a squeeze of lemon."
+      }
+    ]
+  },
+  {
+    "_id": "66b000000000000000000007",
+    "user_id": "66a000000000000000000001",
+    "title": "Eclairs",
+    "category": "Desserts",
+    "privacy": "public",
+    "prepTimeMinutes": 30,
+    "cookTimeMinutes": 25,
+    "servings": 8,
+    "ingredients": [
+      {
+        "quantity": "60",
+        "unit": "grams",
+        "name": "butter"
+      },
+      {
+        "quantity": "150",
+        "unit": "ml",
+        "name": "water"
+      },
+      {
+        "quantity": "75",
+        "unit": "grams",
+        "name": "plain flour"
+      },
+      {
+        "quantity": "2",
+        "unit": "",
+        "name": "eggs"
+      },
+      {
+        "quantity": "300",
+        "unit": "ml",
+        "name": "double cream"
+      },
+      {
+        "quantity": "100",
+        "unit": "grams",
+        "name": "dark chocolate"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Make the Dough: Melt the butter in the water, bring to the boil, then beat in the flour."
+      },
+      {
+        "instruction": "Add the Eggs: Let it cool a little, then beat in the eggs one at a time."
+      },
+      {
+        "instruction": "Pipe and Bake: Pipe into long shapes and bake at 200°C for 20-25 minutes."
+      },
+      {
+        "instruction": "Fill: Once cool, fill with whipped cream."
+      },
+      {
+        "instruction": "Top: Dip the tops in melted chocolate and let them set."
+      }
+    ]
+  },
+  {
+    "_id": "66b000000000000000000006",
+    "user_id": "66a000000000000000000002",
+    "title": "Chickpea Salad",
+    "category": "Vegan",
+    "privacy": "public",
+    "prepTimeMinutes": 15,
+    "cookTimeMinutes": 20,
+    "servings": 2,
+    "ingredients": [
+      {
+        "quantity": "1",
+        "unit": "can",
+        "name": "chickpeas (drained)"
+      },
+      {
+        "quantity": "2",
+        "unit": "cups",
+        "name": "kale"
+      },
+      {
+        "quantity": "1",
+        "unit": "",
+        "name": "carrot (grated)"
+      },
+      {
+        "quantity": "1",
+        "unit": "",
+        "name": "avocado"
+      },
+      {
+        "quantity": "2",
+        "unit": "tablespoons",
+        "name": "olive oil"
+      },
+      {
+        "quantity": "1",
+        "unit": "",
+        "name": "lemon (juiced)"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Roast the Chickpeas: Toss with oil and roast at 200°C for 20 minutes until crispy."
+      },
+      {
+        "instruction": "Prepare the Veg: Massage the kale with a little oil and lemon juice."
+      },
+      {
+        "instruction": "Build the Bowl: Add kale, carrot, sliced avocado and chickpeas."
+      },
+      {
+        "instruction": "Dress and Serve: Drizzle with olive oil and lemon juice."
+      }
+    ]
+  }
+]

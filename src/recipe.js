@@ -144,8 +144,7 @@ async function start() {
   loggedIn = await isLoggedIn();
   renderHeader(loggedIn);
 
-  // the sample recipes can't currently be commented on
-  if (typeof recipe?.id !== "string") return;
+  if (!recipe) return;
   showCommentForm(loggedIn);
   await loadComments(recipe.id);
 }

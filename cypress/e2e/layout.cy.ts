@@ -65,12 +65,15 @@ describe("While a page loads", () => {
   });
 
   it("shows placeholders instead of adding recipes above others", () => {
-    cy.intercept("GET", "/api/recipes", {body: [], delay: 1000});
+    cy.intercept("GET", "/api/recipes", {
+      body: [{id: "65f000000000000000000001", title: "Toast"}],
+      delay: 1000,
+    });
     cy.visit("/");
     cy.get(".card-loading").should("have.length", 8);
     cy.get(".card").should("have.length", 0);
     cy.get("#no-results").should("not.be.visible");
-    cy.get(".card").should("have.length", 7);
+    cy.get(".card").should("have.length", 1);
     cy.get(".card-loading").should("not.exist");
   });
 
@@ -78,10 +81,10 @@ describe("While a page loads", () => {
     const recipe = {id: "65f000000000000000000001", title: "Toast"};
     cy.intercept("GET", "/api/recipes", {body: [recipe]});
     cy.visit("/");
-    cy.get(".card").should("have.length", 8);
+    cy.get(".card").should("have.length", 1);
     cy.intercept("GET", "/api/recipes", {body: [recipe], delay: 3000});
     cy.reload();
-    cy.get(".card", {timeout: 1000}).should("have.length", 8);
+    cy.get(".card", {timeout: 1000}).should("have.length", 1);
   });
 
   it("does not remember private recipes", () => {
@@ -149,7 +152,7 @@ describe("Recipe cards", () => {
 
 describe("Searching from the recipe page", () => {
   it("shows the results on the home page", () => {
-    cy.visit("/recipe.html?id=1");
+    cy.visit("/recipe.html?id=66b00000000000000000000c");
     cy.get("#search").type("sushi{enter}");
     cy.location("search").should("eq", "?search=sushi");
     cy.get("#search").should("have.value", "sushi");
@@ -158,7 +161,7 @@ describe("Searching from the recipe page", () => {
   });
 
   it("does nothing if the search is empty", () => {
-    cy.visit("/recipe.html?id=1");
+    cy.visit("/recipe.html?id=66b00000000000000000000c");
     cy.get("#search").type("{enter}");
     cy.location("pathname").should("match", /\/recipe(\.html)?$/);
   });
@@ -179,12 +182,15 @@ describe("Pages fit the screen", () => {
   [320, 375, 768, 1024].forEach((width) => {
     it(`at ${width} pixels`, () => {
       cy.viewport(width, 800);
-      ["/", "/recipe.html?id=1", "/add-recipe.html", "/profile.html"].forEach(
-        (path) => {
-          cy.visit(path);
-          fits();
-        },
-      );
+      [
+        "/",
+        "/recipe.html?id=66b00000000000000000000c",
+        "/add-recipe.html",
+        "/profile.html",
+      ].forEach((path) => {
+        cy.visit(path);
+        fits();
+      });
     });
 
     it(`at ${width} pixels with very long words in a recipe`, () => {
@@ -229,5 +235,4 @@ describe("Form messages", () => {
   });
 });
 
-// keeps this file's variables separate from the other tests
 export {};

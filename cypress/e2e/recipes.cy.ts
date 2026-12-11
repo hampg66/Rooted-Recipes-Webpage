@@ -164,7 +164,7 @@ describe("Recipes and categories", () => {
     it("opens the recipe page when the card is clicked", () => {
       cy.get(".card h3").first().click();
       cy.location("pathname").should("match", /\/recipe(\.html)?$/);
-      cy.location("search").should("eq", "?id=1");
+      cy.location("search").should("eq", "?id=66b00000000000000000000c");
       cy.get("#recipe-name").should("have.text", "Cheesy Spaghetti");
     });
 
