@@ -17,6 +17,10 @@ describe("Recipes from the database", () => {
         title,
         category: "Pasta",
         thumbnail_url: null,
+        description: "Pasta bake",
+        prep_time_minutes: 20,
+        cook_time_minutes: 45,
+        servings: 4,
         ingredients: [
           {name: "lasagne sheets", quantity: "250", unit: "grams"},
           {name: "salt", quantity: "", unit: ""},
@@ -51,6 +55,38 @@ describe("Recipes from the database", () => {
       .should("have.text", "250 grams lasagne sheets");
     cy.get("#instructions li").should("have.length", 2);
     cy.get("#recipe-img").should("have.css", "visibility", "visible");
+  });
+
+  it("shows the description, times and servings", () => {
+    cy.visit(`/recipe.html?id=${id}`);
+    cy.get("#recipe-description").should("have.text", "A <b>rich</b> bake");
+    cy.get("#recipe-details").should(
+      "have.text",
+      "Prep 20 min · Cook 45 min · Serves 4",
+    );
+  });
+
+  it("leaves out the details that were not filled in", () => {
+    cy.intercept("GET", `/api/recipes/${id}`, {
+      statusCode: 200,
+      body: {
+        id,
+        title,
+        description: "",
+        prep_time_minutes: 0,
+        cook_time_minutes: 45,
+        servings: 1,
+      },
+    });
+    cy.visit(`/recipe.html?id=${id}`);
+    cy.get("#recipe-details").should("have.text", "Cook 45 min · Serves 1");
+    cy.get("#recipe-description").should("not.be.visible");
+  });
+
+  it("shows no details line on the sample recipes, which have none", () => {
+    cy.visit("/recipe.html?id=1");
+    cy.get("#recipe-name").should("have.text", "Cheesy Spaghetti");
+    cy.get("#recipe-details").should("not.be.visible");
   });
 
   it("can be liked and then shows on the likes page", () => {

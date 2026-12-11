@@ -5,9 +5,29 @@ import {isLoggedIn, logout, renderHeader, setupTheme} from "./common.js";
 const id = new URLSearchParams(window.location.search).get("id") ?? "";
 const nameEl = document.getElementById("recipe-name");
 
+// fills in a line of text. stays hidden if there's nothing to show
+function showText(elementId, text) {
+  const el = document.getElementById(elementId);
+  el.textContent = text;
+  el.hidden = !text;
+}
+
 function showRecipe(recipe) {
   document.title = `${recipe.title} - Rooted Recipes`;
   nameEl.textContent = recipe.title;
+
+  const {prepMinutes, cookMinutes, servings} = recipe;
+  showText("recipe-description", recipe.description ?? "");
+  showText(
+    "recipe-details",
+    [
+      prepMinutes && `Prep ${prepMinutes} min`,
+      cookMinutes && `Cook ${cookMinutes} min`,
+      servings && `Serves ${servings}`,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
 
   const img = document.getElementById("recipe-img");
   img.onerror = () => {

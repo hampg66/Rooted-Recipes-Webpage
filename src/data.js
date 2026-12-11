@@ -27,6 +27,10 @@ function fromApi(r) {
     title: r.title,
     category: r.category,
     isPrivate: r.privacy === "private",
+    description: r.description,
+    prepMinutes: r.prep_time_minutes,
+    cookMinutes: r.cook_time_minutes,
+    servings: r.servings,
     image:
       r.thumbnail_url ||
       categories.find((c) => c.name === r.category)?.image ||
