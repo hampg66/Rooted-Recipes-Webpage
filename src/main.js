@@ -101,7 +101,7 @@ function renderRecipes() {
       <article class="card" data-id="${escapeHtml(r.id)}">
         <a href="recipe.html?id=${encodeURIComponent(r.id)}" class="card-link">
           <img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" />
-          <h3>${escapeHtml(r.title)}</h3>
+          <h3>${r.isPrivate ? "🔒 " : ""}${escapeHtml(r.title)}</h3>
         </a>
         <button class="icon-btn bookmark ${state.saved.has(r.id) ? "on" : ""}" data-action="save" aria-label="Save recipe">${bookmarkIcon}</button>
         <button class="icon-btn heart ${state.liked.has(r.id) ? "on" : ""}" data-action="like" aria-label="Like recipe">${heartIcon}</button>
@@ -162,6 +162,7 @@ loginBtn.addEventListener("click", async () => {
   if (state.loggedIn) {
     await logout();
     setLoggedIn(false);
+    loadRecipes(); // hides private recipes
     // likes/favourites need you to be logged in
     if (page !== "home") window.location.href = "index.html";
   } else {
@@ -185,6 +186,7 @@ async function login(identifier, password) {
     return "Could not reach the server. Please try again later.";
   }
   setLoggedIn(true);
+  loadRecipes(); // shows their private recipes
   return null;
 }
 

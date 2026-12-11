@@ -23,6 +23,9 @@ Cypress.Commands.add("stubApi", () => {
   cy.intercept("GET", "/api/recipes", {statusCode: 200, body: []}).as(
     "recipes",
   );
+  cy.intercept("POST", "/api/recipes", {statusCode: 201, body: {}}).as(
+    "createRecipe",
+  );
   cy.intercept("GET", "/api/recipes/*", {
     statusCode: 404,
     body: {error: "Recipe not found."},

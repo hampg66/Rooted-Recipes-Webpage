@@ -504,6 +504,7 @@ body {
 }
 
 .fields input,
+.fields select,
 .fields textarea {
   width: 100%;
   padding: 10px 12px;
