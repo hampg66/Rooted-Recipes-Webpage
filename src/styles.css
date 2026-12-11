@@ -547,7 +547,8 @@ body {
 }
 
 .btn-green,
-.btn-grey {
+.btn-grey,
+.btn-red {
   padding: 12px 38px;
   border: none;
   border-radius: 10px;
@@ -564,8 +565,14 @@ body {
   background: #d0d0d0;
 }
 
+.btn-red {
+  background: #c0392b;
+  color: #ffffff;
+}
+
 .btn-green:hover,
-.btn-grey:hover {
+.btn-grey:hover,
+.btn-red:hover {
   opacity: 0.85;
 }
 
@@ -605,6 +612,39 @@ body {
 }
 
 .recipe-details {
+  font-weight: bold;
+}
+
+.owner-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.owner-actions[hidden] {
+  display: none;
+}
+
+.owner-actions > * {
+  padding: 8px 24px;
+  font-size: 16px;
+  font-family: inherit;
+  text-decoration: none;
+}
+
+.owner-actions .btn-grey {
+  color: #111111;
+}
+
+.error-message:empty {
+  display: none;
+}
+
+.error-message {
+  text-align: center;
+  margin-top: 10px;
+  color: #d9534f;
   font-weight: bold;
 }
 

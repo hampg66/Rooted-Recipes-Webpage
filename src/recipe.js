@@ -1,6 +1,6 @@
 // recipe page, e.g. recipe.html?id=1
 import {fetchRecipe} from "./data.js";
-import {isLoggedIn, logout, renderHeader, setupTheme} from "./common.js";
+import {api, isLoggedIn, logout, renderHeader, setupTheme} from "./common.js";
 
 const id = new URLSearchParams(window.location.search).get("id") ?? "";
 const nameEl = document.getElementById("recipe-name");
@@ -15,6 +15,12 @@ function showText(elementId, text) {
 function showRecipe(recipe) {
   document.title = `${recipe.title} - Rooted Recipes`;
   nameEl.textContent = recipe.title;
+
+  if (recipe.isOwner) {
+    document.getElementById("edit-btn").href =
+      `add-recipe.html?id=${encodeURIComponent(recipe.id)}`;
+    document.getElementById("owner-actions").hidden = false;
+  }
 
   const {prepMinutes, cookMinutes, servings} = recipe;
   showText("recipe-description", recipe.description ?? "");
@@ -65,6 +71,36 @@ async function loadRecipe() {
     nameEl.textContent = "Could not load this recipe. Please try again later.";
   }
 }
+
+// ---------- Delete ----------
+// returns an error message, or null if worked
+async function deleteRecipe() {
+  try {
+    const {ok, status} = await api(`/api/recipes/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (ok) return null;
+    if (status === 401) return "Please log in again to delete this recipe.";
+    if (status === 404) return "This recipe has already been deleted.";
+    return "Could not delete the recipe. Please try again.";
+  } catch {
+    return "Could not reach the server. Please try again later.";
+  }
+}
+
+const deleteBtn = document.getElementById("delete-btn");
+deleteBtn.addEventListener("click", async () => {
+  if (!confirm(`Delete "${nameEl.textContent}"? This can't be undone.`)) return;
+
+  deleteBtn.disabled = true;
+  const error = await deleteRecipe();
+  if (!error) {
+    window.location.href = "index.html";
+    return;
+  }
+  deleteBtn.disabled = false;
+  document.getElementById("owner-message").textContent = error;
+});
 
 // ---------- Header ----------
 let loggedIn = false;

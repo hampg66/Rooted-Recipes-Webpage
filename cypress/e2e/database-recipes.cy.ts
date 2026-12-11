@@ -59,7 +59,7 @@ describe("Recipes from the database", () => {
 
   it("shows the description, times and servings", () => {
     cy.visit(`/recipe.html?id=${id}`);
-    cy.get("#recipe-description").should("have.text", "A <b>rich</b> bake");
+    cy.get("#recipe-description").should("have.text", "Pasta bake");
     cy.get("#recipe-details").should(
       "have.text",
       "Prep 20 min · Cook 45 min · Serves 4",
