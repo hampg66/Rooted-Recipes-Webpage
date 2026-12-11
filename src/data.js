@@ -1,5 +1,6 @@
-// sample recipes for now
-// TODO: get these from the API instead
+// the sample recipes and helpers that load the ones from the API
+
+import {api} from "./common.js";
 
 import pizzaImage from "./images/pizza.jpg";
 import pastaImage from "./images/pasta.jpg";
@@ -19,7 +20,52 @@ export const categories = [
   {name: "Desserts", image: dessertsImage},
 ];
 
-export const recipes = [
+// puts a recipe from the API into the same shape as the sample recipes
+function fromApi(r) {
+  return {
+    id: r.id,
+    title: r.title,
+    category: r.category,
+    image:
+      r.thumbnail_url ||
+      categories.find((c) => c.name === r.category)?.image ||
+      "",
+    ingredients: (r.ingredients ?? []).map((i) =>
+      typeof i === "string"
+        ? ["", i]
+        : [[i.quantity, i.unit].filter(Boolean).join(" "), i.name ?? ""],
+    ),
+    instructions: (r.steps ?? []).map((s) =>
+      typeof s === "string" ? s : (s.instruction ?? ""),
+    ),
+  };
+}
+
+// recipes saved in the database
+export async function fetchRecipes() {
+  try {
+    const {ok, status, body} = await api("/api/recipes");
+    if (ok && Array.isArray(body)) return body.map(fromApi);
+    console.error("Could not load recipes, status", status);
+  } catch (error) {
+    console.error("Could not load recipes:", error);
+  }
+  return [];
+}
+
+export async function fetchRecipe(id) {
+  const sample = sampleRecipes.find((r) => String(r.id) === id);
+  if (sample) return sample;
+
+  const {ok, status, body} = await api(
+    `/api/recipes/${encodeURIComponent(id)}`,
+  );
+  if (status === 404) return null;
+  if (!ok || !body) throw new Error(`Could not load recipe, status ${status}`);
+  return fromApi(body);
+}
+
+export const sampleRecipes = [
   {
     id: 1,
     title: "Cheesy Spaghetti",
