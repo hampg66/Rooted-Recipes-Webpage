@@ -550,6 +550,18 @@ html[data-loading] .form-layout {
   font-style: italic;
 }
 
+.remove-pic:not([hidden]) {
+  display: block;
+  width: 185px;
+  margin: 10px 0 0 35px;
+  text-align: center;
+}
+
+.fields input[readonly] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .pic-box {
   width: 300px;
   max-width: 100%;
@@ -802,6 +814,31 @@ html[data-loading] .form-layout {
 .comment-top {
   font-size: 14px;
   margin-bottom: 5px;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.comment-header .comment-top {
+  margin-bottom: 0;
+}
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--green-dark);
+  color: var(--white);
+  font-weight: bold;
 }
 
 .comment-text {

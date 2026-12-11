@@ -1,5 +1,6 @@
 // comments on the recipe pages
 import {api} from "./common.js";
+import {resized} from "./data.js";
 
 let recipeId = null;
 let comments = [];
@@ -68,6 +69,19 @@ function formatDate(date) {
   });
 }
 
+function makeInitial(comment) {
+  return makeElement("span", "avatar", comment.username[0].toUpperCase());
+}
+
+function makeAvatar(comment) {
+  if (!comment.picture) return makeInitial(comment);
+  const img = makeElement("img", "avatar");
+  img.alt = "";
+  img.onerror = () => img.replaceWith(makeInitial(comment));
+  img.src = resized(comment.picture, 100);
+  return img;
+}
+
 function makeEditor(comment) {
   const editor = makeElement("div", "comment-editor");
   const box = makeElement("textarea", "comment-box");
@@ -107,7 +121,11 @@ function makeComment(comment) {
     makeElement("b", "", comment.username),
     ` · ${formatDate(comment.created_at)}${edited}`,
   );
-  li.append(top);
+  const avatar = makeAvatar(comment);
+  avatar.setAttribute("aria-hidden", "true");
+  const header = makeElement("div", "comment-header");
+  header.append(avatar, top);
+  li.append(header);
 
   if (editingId === comment.id) {
     li.append(makeEditor(comment));

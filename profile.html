@@ -12,6 +12,7 @@
           document.documentElement.dataset.theme = "dark";
         }
       } catch (e) {}
+      document.documentElement.dataset.loading = "";
     </script>
     <script type="module" src="src/profile.js" defer></script>
   </head>
@@ -46,21 +47,35 @@
         <label for="pic-input" id="pic-circle" class="pic-circle"
           >Profile<br />picture</label
         >
-        <input type="file" id="pic-input" accept="image/*" hidden />
+        <input
+          type="file"
+          id="pic-input"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+        />
+        <button
+          type="button"
+          id="remove-pic"
+          class="comment-btn remove-pic"
+          hidden
+        >
+          Remove picture
+        </button>
       </div>
 
       <div class="fields">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" />
+        <label for="username">Username (can't be changed)</label>
+        <input type="text" id="username" name="username" readonly />
 
         <label for="name">Name</label>
-        <input type="text" id="name" name="name" />
+        <input type="text" id="name" name="name" maxlength="50" />
 
         <label for="bio">Bio</label>
         <textarea
           id="bio"
           name="bio"
           rows="4"
+          maxlength="500"
           placeholder="Let everyone know who you are"
         ></textarea>
 
@@ -69,11 +84,12 @@
           type="text"
           id="food"
           name="food"
+          maxlength="100"
           placeholder="What do you like to eat?"
         />
 
         <div class="form-buttons">
-          <p id="message" class="form-message"></p>
+          <p id="message" class="form-message" role="status"></p>
           <button type="submit" class="btn-green">Update profile</button>
         </div>
       </div>

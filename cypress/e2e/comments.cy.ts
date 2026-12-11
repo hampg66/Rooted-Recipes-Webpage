@@ -16,6 +16,8 @@ const theirs = {
   edited: false,
   is_owner: false,
 };
+const picture =
+  "https://res.cloudinary.com/ydpwb2qg/image/upload/v1794568106/pexels-karla-denissy-prado-58867470-8590707.jpg";
 const newComment = {
   id: "6af622e5cd72fcf7b6d0ccbd",
   content: "Simple and fresh. Perfect for lunch.",
@@ -60,6 +62,31 @@ describe("Reading comments", () => {
     visitRecipe();
     cy.get(".comment-text").should("have.text", content);
     cy.get(".comment-text b").should("not.exist");
+  });
+
+  it("shows the profile picture, or an initial if there isn't one", () => {
+    cy.intercept("GET", "https://res.cloudinary.com/**", {
+      headers: {"Content-Type": "image/svg+xml"},
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>',
+    });
+    cy.intercept("GET", `/api/recipes/${id}/comments`, {
+      body: [{...theirs, picture}, mine],
+    }).as("comments");
+    visitRecipe();
+    cy.contains(".comment", theirs.username)
+      .find("img.avatar")
+      .should("have.attr", "src")
+      .and("contain", "/upload/c_limit,w_100,q_auto,f_auto/");
+    myComment().find("span.avatar").should("have.text", "J");
+  });
+
+  it("shows an initial if the profile picture won't load", () => {
+    cy.intercept("GET", "https://res.cloudinary.com/**", {statusCode: 404});
+    cy.intercept("GET", `/api/recipes/${id}/comments`, {
+      body: [{...theirs, picture}],
+    }).as("comments");
+    visitRecipe();
+    cy.get("span.avatar").should("have.text", "M");
   });
 
   it("says when there are no comments", () => {

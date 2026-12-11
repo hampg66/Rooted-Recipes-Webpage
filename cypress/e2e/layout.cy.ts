@@ -66,7 +66,9 @@ describe("While a page loads", () => {
 
   it("shows placeholders instead of adding recipes above others", () => {
     cy.intercept("GET", "/api/recipes", {
-      body: [{id: "65f000000000000000000001", title: "Toast"}],
+      body: [
+        {id: "66b000000000000000000001", title: "Fluffy American Pancakes"},
+      ],
       delay: 1000,
     });
     cy.visit("/");
@@ -78,7 +80,10 @@ describe("While a page loads", () => {
   });
 
   it("shows the last recipes straight away on the next visit", () => {
-    const recipe = {id: "65f000000000000000000001", title: "Toast"};
+    const recipe = {
+      id: "66b000000000000000000001",
+      title: "Fluffy American Pancakes",
+    };
     cy.intercept("GET", "/api/recipes", {body: [recipe]});
     cy.visit("/");
     cy.get(".card").should("have.length", 1);
@@ -90,25 +95,29 @@ describe("While a page loads", () => {
   it("does not remember private recipes", () => {
     cy.intercept("GET", "/api/recipes", {
       body: [
-        {id: "65f000000000000000000001", title: "Secret", privacy: "private"},
+        {
+          id: "66b000000000000000000004",
+          title: "Classic Banana Bread",
+          privacy: "private",
+        },
       ],
     });
     cy.visit("/");
-    cy.contains(".card", "Secret").should("exist");
+    cy.contains(".card", "Classic Banana Bread").should("exist");
     cy.window().then((win) => {
       expect(win.sessionStorage.getItem("recipes")).to.eq("[]");
     });
   });
 
   it("hides the empty recipe boxes until the recipe arrives", () => {
-    cy.intercept("GET", "/api/recipes/65f000000000000000000001", {
-      body: {id: "65f000000000000000000001", title: "Toast"},
+    cy.intercept("GET", "/api/recipes/66b000000000000000000001", {
+      body: {id: "66b000000000000000000001", title: "Fluffy American Pancakes"},
       delay: 1000,
     });
-    cy.visit("/recipe.html?id=65f000000000000000000001");
+    cy.visit("/recipe.html?id=66b000000000000000000001");
     cy.get("#recipe-name").should("have.text", "Loading...");
     cy.get(".recipe-layout").should("not.be.visible");
-    cy.get("#recipe-name").should("have.text", "Toast");
+    cy.get("#recipe-name").should("have.text", "Fluffy American Pancakes");
     cy.get(".recipe-layout").should("be.visible");
   });
 });
@@ -135,18 +144,21 @@ describe("Recipe cards", () => {
     cy.intercept("GET", "/api/recipes", {
       body: [
         {
-          id: "65f000000000000000000001",
-          title: "Toast",
+          id: "66b000000000000000000001",
+          title: "Fluffy American Pancakes",
           thumbnail_url:
-            "https://res.cloudinary.com/demo/image/upload/v1/toast.jpg",
+            "https://res.cloudinary.com/ydpwb2qg/image/upload/v1794566229/pexels-tochukwu-ekeh-2149052634-37648012.jpg",
         },
       ],
     });
     cy.visit("/");
-    cy.contains(".card", "Toast")
+    cy.contains(".card", "Fluffy American Pancakes")
       .find("img")
       .should("have.attr", "src")
-      .and("contain", "/upload/c_limit,w_600,q_auto,f_auto/v1/toast.jpg");
+      .and(
+        "contain",
+        "/upload/c_limit,w_600,q_auto,f_auto/v1794566229/pexels-tochukwu-ekeh",
+      );
   });
 });
 
@@ -195,7 +207,7 @@ describe("Pages fit the screen", () => {
 
     it(`at ${width} pixels with very long words in a recipe`, () => {
       const word = "Supercalifragilistic".repeat(5);
-      const id = "65f000000000000000000001";
+      const id = "66b000000000000000000001";
       const recipe = {
         id,
         title: word,
@@ -223,7 +235,7 @@ describe("Form messages", () => {
   it("are red for errors and not for successes", () => {
     asUser();
     cy.visit("/add-recipe.html");
-    cy.get("#title").type("Toast");
+    cy.get("#title").type("Fluffy American Pancakes");
     cy.intercept("POST", "/api/recipes", {statusCode: 500, body: {}});
     cy.contains("button", "Add Publicly").click();
     cy.get("#message").should("have.class", "error");

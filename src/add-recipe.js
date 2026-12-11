@@ -2,6 +2,7 @@
 // TODO: upload the picture functionality
 import {api, requireLogin, setupTheme, showMessage} from "./common.js";
 import {categories, clearRecipeCache, resized} from "./data.js";
+import {uploadPicture} from "./upload.js";
 
 setupTheme();
 
@@ -14,16 +15,19 @@ const picBox = document.getElementById("pic-box");
 
 for (const {name} of categories) form.elements.category.add(new Option(name));
 
+let newPicture;
+
+function showPicture(src) {
+  picBox.style.backgroundImage = src ? `url(${JSON.stringify(src)})` : "";
+  picBox.textContent = src ? "" : "Add image";
+}
+
 picInput.addEventListener("change", () => {
   const file = picInput.files[0];
   if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    picBox.style.backgroundImage = `url(${reader.result})`;
-    picBox.textContent = "";
-  };
-  reader.readAsDataURL(file);
+  newPicture = file;
+  showPicture(URL.createObjectURL(file));
+  picInput.value = "";
 });
 
 // ---------- Editing ----------
@@ -59,11 +63,12 @@ function fillForm(recipe) {
     .join("\n");
 
   if (recipe.thumbnail_url) {
-    picBox.style.backgroundImage = `url(${JSON.stringify(resized(recipe.thumbnail_url, 600))})`;
+    showPicture(resized(recipe.thumbnail_url, 600));
   }
 }
 
 function disableButtons(disabled) {
+  picInput.disabled = disabled;
   form.querySelectorAll("button[type=submit]").forEach((b) => {
     b.disabled = disabled;
   });
@@ -77,8 +82,6 @@ async function startEditing() {
   document.getElementById("privacy-field").hidden = false;
   document.getElementById("private-btn").remove();
   document.getElementById("public-btn").textContent = "Save Changes";
-  picInput.disabled = true; // TODO: allow changing the picture
-  picBox.textContent = "";
   disableButtons(true);
 
   if (!(await requireLogin())) return;
@@ -134,11 +137,19 @@ form.addEventListener("submit", async (e) => {
   // adding has a button for each, editing has menu
   const privacy = editId ? form.elements.privacy.value : e.submitter.value;
   const fields = form.elements;
-  const hasPicture = picInput.files.length > 0;
 
   // stop a second click from saving twice
   disableButtons(true);
   showMessage("Saving...");
+
+  try {
+    if (newPicture instanceof File)
+      newPicture = await uploadPicture(newPicture);
+  } catch (error) {
+    disableButtons(false);
+    showMessage(error.message, true);
+    return;
+  }
 
   const error = await saveRecipe({
     title: fields.title.value.trim(),
@@ -154,6 +165,7 @@ form.addEventListener("submit", async (e) => {
     steps: toLines(fields.instructions.value).map((instruction) => ({
       instruction,
     })),
+    thumbnail_url: newPicture,
   });
 
   disableButtons(false);
@@ -170,10 +182,10 @@ form.addEventListener("submit", async (e) => {
 
   const added =
     privacy === "public" ? "Recipe added publicly!" : "Recipe added privately!";
-  showMessage(hasPicture ? `${added} Pictures can't be saved yet.` : added);
+  showMessage(added);
   form.reset();
-  picBox.style.backgroundImage = "";
-  picBox.textContent = "Add image";
+  newPicture = undefined;
+  showPicture(null);
 });
 
 if (editId) startEditing();

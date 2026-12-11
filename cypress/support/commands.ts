@@ -53,6 +53,25 @@ Cypress.Commands.add("stubApi", () => {
     body: [],
   }).as("comments");
 
+  cy.intercept("GET", "/api/profile", {
+    statusCode: 200,
+    body: {
+      username: "jamesbakes",
+      display_name: "James Brown",
+      bio: "Baking breads, cakes and everything in between.",
+      favourite_food: "",
+      picture: null,
+    },
+  }).as("profile");
+
+  cy.intercept("POST", "https://api.cloudinary.com/**", {
+    statusCode: 200,
+    body: {
+      secure_url:
+        "https://res.cloudinary.com/ydpwb2qg/image/upload/v1794566827/pexels-shameel-mukkath-3421394-11161425.jpg",
+    },
+  }).as("upload");
+
   cy.intercept("POST", "/api/login", (req) => {
     req.reply({
       statusCode: 200,

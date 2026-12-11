@@ -1,22 +1,27 @@
 // editing and deleting your own recipes
 
-const id = "65f000000000000000000001";
+import sampleRecipes from "../../scripts/sample-recipes.json";
+
+const id = "66b000000000000000000004";
 const recipe = {
   id,
-  title: "Test Lasagne",
-  description: "A rich bake",
-  category: "Pasta",
+  title: "Classic Banana Bread",
+  description: "A soft banana loaf made with ripe bananas.",
+  category: "Desserts",
   privacy: "private",
   is_owner: true,
   thumbnail_url: null,
-  prep_time_minutes: 20,
-  cook_time_minutes: 45,
-  servings: 4,
+  prep_time_minutes: 15,
+  cook_time_minutes: 50,
+  servings: 8,
   ingredients: [
-    {name: "lasagne sheets", quantity: "250", unit: "grams"},
-    {name: "salt", quantity: "", unit: ""},
+    {name: "Ripe bananas", quantity: "3", unit: "bananas"},
+    {name: "Plain flour", quantity: "200", unit: "g"},
   ],
-  steps: [{instruction: "Layer it"}, {instruction: "Bake it"}],
+  steps: [
+    {instruction: "Heat the oven to 180°C and mash the bananas."},
+    {instruction: "Pour into a loaf tin and bake for about 50 minutes."},
+  ],
 };
 
 beforeEach(() => {
@@ -49,47 +54,82 @@ describe("Editing a recipe", () => {
     cy.visit(`/recipe.html?id=${id}`);
     cy.get("#edit-btn").click();
     cy.get("#page-heading").should("have.text", "Edit Recipe");
-    cy.get("#title").should("have.value", "Test Lasagne");
-    cy.get("#description").should("have.value", "A rich bake");
-    cy.get("#category").should("have.value", "Pasta");
+    cy.get("#title").should("have.value", "Classic Banana Bread");
+    cy.get("#description").should(
+      "have.value",
+      "A soft banana loaf made with ripe bananas.",
+    );
+    cy.get("#category").should("have.value", "Desserts");
     cy.get("#privacy").should("have.value", "private");
-    cy.get("#prep").should("have.value", "20");
-    cy.get("#cook").should("have.value", "45");
-    cy.get("#servings").should("have.value", "4");
+    cy.get("#prep").should("have.value", "15");
+    cy.get("#cook").should("have.value", "50");
+    cy.get("#servings").should("have.value", "8");
     cy.get("#ingredients").should(
       "have.value",
-      "250 grams lasagne sheets\nsalt",
+      "3 bananas Ripe bananas\n200 g Plain flour",
     );
-    cy.get("#instructions").should("have.value", "Layer it\nBake it");
+    cy.get("#instructions").should(
+      "have.value",
+      "Heat the oven to 180°C and mash the bananas.\nPour into a loaf tin and bake for about 50 minutes.",
+    );
     cy.contains("button", "Add Privately").should("not.exist");
+  });
+
+  it("shows an ingredient that has no amount", () => {
+    const spaghetti = sampleRecipes.find((r) => r.title === "Cheesy Spaghetti");
+    cy.intercept("GET", `/api/recipes/${id}`, {
+      body: {...recipe, ingredients: spaghetti?.ingredients},
+    });
+    cy.visit(`/add-recipe.html?id=${id}`);
+    cy.get("#ingredients")
+      .invoke("val")
+      .should("match", /\nSalt and black pepper to taste$/);
   });
 
   it("saves the changes and goes back to the recipe", () => {
     cy.intercept("PUT", `/api/recipes/${id}`, {body: recipe}).as("save");
     cy.visit(`/add-recipe.html?id=${id}`);
-    cy.get("#title").should("have.value", "Test Lasagne");
-    cy.get("#title").clear().type("Better Lasagne");
+    cy.get("#title").should("have.value", "Classic Banana Bread");
+    cy.get("#title").clear().type("Eclairs");
     cy.get("#privacy").select("Everyone");
-    cy.get("#ingredients").type("{moveToEnd}{enter}cheese");
+    cy.get("#ingredients").type("{moveToEnd}{enter}Butter");
     save();
     cy.wait("@save")
       .its("request.body")
       .should((body) => {
-        expect(body.title).to.eq("Better Lasagne");
+        expect(body.title).to.eq("Eclairs");
         expect(body.privacy).to.eq("public");
         expect(body.ingredients).to.deep.equal([
           ...recipe.ingredients,
-          {name: "cheese"},
+          {name: "Butter"},
         ]);
       });
     cy.location("pathname").should("match", /\/recipe(\.html)?$/);
     cy.location("search").should("eq", `?id=${id}`);
   });
 
+  it("only changes the picture when a new one is chosen", () => {
+    cy.intercept("PUT", `/api/recipes/${id}`, {body: recipe}).as("save");
+    cy.visit(`/add-recipe.html?id=${id}`);
+    cy.get("#title").should("have.value", "Classic Banana Bread");
+    save();
+    cy.wait("@save")
+      .its("request.body")
+      .should("not.have.property", "thumbnail_url");
+
+    cy.visit(`/add-recipe.html?id=${id}`);
+    cy.get("#title").should("have.value", "Classic Banana Bread");
+    cy.get("#pic-input").selectFile("src/images/desserts.jpg", {force: true});
+    save();
+    cy.wait("@save")
+      .its("request.body.thumbnail_url")
+      .should("contain", "pexels-shameel-mukkath");
+  });
+
   it("keeps a private recipe private when Enter is pressed", () => {
     cy.intercept("PUT", `/api/recipes/${id}`, {body: recipe}).as("save");
     cy.visit(`/add-recipe.html?id=${id}`);
-    cy.get("#title").should("have.value", "Test Lasagne");
+    cy.get("#title").should("have.value", "Classic Banana Bread");
     cy.get("#title").type("{enter}");
     cy.wait("@save").its("request.body.privacy").should("eq", "private");
   });
@@ -97,11 +137,11 @@ describe("Editing a recipe", () => {
   it("shows the error and keeps the changes when saving fails", () => {
     cy.intercept("PUT", `/api/recipes/${id}`, {statusCode: 500, body: {}});
     cy.visit(`/add-recipe.html?id=${id}`);
-    cy.get("#title").should("have.value", "Test Lasagne");
-    cy.get("#title").clear().type("Better Lasagne");
+    cy.get("#title").should("have.value", "Classic Banana Bread");
+    cy.get("#title").clear().type("Eclairs");
     save();
     cy.get("#message").should("contain.text", "Could not save");
-    cy.get("#title").should("have.value", "Better Lasagne");
+    cy.get("#title").should("have.value", "Eclairs");
   });
 
   it("does not let someone edit a recipe they don't own", () => {
@@ -126,7 +166,7 @@ describe("Deleting a recipe", () => {
 
   it("asks first, then deletes it and goes to the home page", () => {
     cy.on("window:confirm", (text) => {
-      expect(text).to.contain("Test Lasagne");
+      expect(text).to.contain("Classic Banana Bread");
       return true;
     });
     cy.get("#delete-btn").click();
@@ -138,7 +178,7 @@ describe("Deleting a recipe", () => {
     cy.on("window:confirm", () => false);
     cy.get("#delete-btn").click();
     cy.get("@delete.all").should("have.length", 0);
-    cy.get("#recipe-name").should("have.text", "Test Lasagne");
+    cy.get("#recipe-name").should("have.text", "Classic Banana Bread");
   });
 
   it("shows an error if it can't be deleted", () => {

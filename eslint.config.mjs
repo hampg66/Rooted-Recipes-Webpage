@@ -27,6 +27,7 @@ export default [
       "src/recipe.js",
       "src/profile.js",
       "src/add-recipe.js",
+      "src/upload.js",
     ],
     languageOptions: {
       sourceType: "module",

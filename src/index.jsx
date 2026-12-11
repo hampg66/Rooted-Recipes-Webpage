@@ -137,6 +137,18 @@ function publicAccount(account) {
   };
 }
 
+const OUR_PICTURES =
+  /^https:\/\/res\.cloudinary\.com\/ydpwb2qg\/image\/upload\/[\w./%~-]+$/;
+
+// pictures on cloudinary account
+function isOurPicture(url) {
+  return typeof url === "string" && url.length <= 500 && OUR_PICTURES.test(url);
+}
+
+function safePicture(url) {
+  return isOurPicture(url) ? url : null;
+}
+
 // Builds the User the rest of the app uses from the database documents. bio and avatar are kept in the separate profiles collection
 async function toAccount(userDoc) {
   const profile = await Profile.findOne({user_id: userDoc._id});
@@ -144,7 +156,7 @@ async function toAccount(userDoc) {
     id: String(userDoc._id),
     username: userDoc.username,
     email: userDoc.email,
-    profile_picture: profile?.avatar_url ?? null,
+    profile_picture: safePicture(profile?.avatar_url),
     bio: profile?.bio ?? null,
   });
 }
@@ -355,6 +367,7 @@ function readRecipe(body) {
     servings,
     ingredients,
     steps,
+    thumbnail_url,
   } = body ?? {};
 
   if (typeof title !== "string" || !title.trim()) {
@@ -363,6 +376,9 @@ function readRecipe(body) {
   // never make a recipe public on accident
   if (privacy !== "public" && privacy !== "private") {
     return {error: "Choose public or private."};
+  }
+  if (thumbnail_url !== undefined && !isOurPicture(thumbnail_url)) {
+    return {error: "That picture can't be used."};
   }
 
   return {
@@ -376,6 +392,7 @@ function readRecipe(body) {
       servings,
       ingredients,
       steps,
+      ...(thumbnail_url && {thumbnail_url}),
     },
   };
 }
@@ -441,6 +458,58 @@ app.delete(
   },
 );
 
+// ---------- Profiles ----------
+const PROFILE_LIMITS = {display_name: 50, bio: 500, favourite_food: 100};
+
+// checks a profile sent by the form
+function readProfile(body) {
+  const fields = {};
+  for (const [name, limit] of Object.entries(PROFILE_LIMITS)) {
+    const value = body?.[name];
+    if (typeof value !== "string" || value.trim().length > limit) {
+      return {error: "Some profile details are invalid or too long."};
+    }
+    fields[name] = value.trim();
+  }
+
+  // no picture sent means it stays the same
+  const picture = body.picture;
+  if (picture !== undefined) {
+    if (picture !== null && !isOurPicture(picture)) {
+      return {error: "That picture can't be used."};
+    }
+    fields.avatar_url = picture;
+  }
+  return {fields};
+}
+
+function publicProfile(doc, account) {
+  return {
+    username: account.username,
+    display_name: doc?.display_name ?? "",
+    bio: doc?.bio ?? "",
+    favourite_food: doc?.favourite_food ?? "",
+    picture: safePicture(doc?.avatar_url),
+  };
+}
+
+app.get("/api/profile", requireUser, async (req, res) => {
+  const doc = await Profile.findOne({user_id: req.account.id}).lean();
+  res.json(publicProfile(doc, req.account));
+});
+
+app.put("/api/profile", requireUser, async (req, res) => {
+  const {error, fields} = readProfile(req.body);
+  if (error) return res.status(400).json({error});
+
+  const doc = await Profile.findOneAndUpdate(
+    {user_id: req.account.id},
+    {$set: fields},
+    {upsert: true, returnDocument: "after", runValidators: true},
+  );
+  return res.json(publicProfile(doc, req.account));
+});
+
 // ---------- Comments ----------
 const MAX_COMMENT_LENGTH = 1000;
 
@@ -454,11 +523,12 @@ function checkComment(content) {
   return null;
 }
 
-function publicComment(doc, username, account) {
+function publicComment(doc, author, account) {
   const {createdAt, updatedAt} = doc;
   return {
     id: String(doc._id),
-    username: username ?? "Deleted user",
+    username: author?.username ?? "Deleted user",
+    picture: author?.profile_picture ?? null,
     content: doc.content ?? "",
     created_at: createdAt ?? doc._id.getTimestamp(),
     edited: Boolean(createdAt && updatedAt && updatedAt > createdAt),
@@ -474,14 +544,26 @@ app.get("/api/recipes/:id/comments", async (req, res) => {
   const docs = await Comment.find({recipe_id: recipe._id})
     .sort({_id: -1})
     .lean();
-  const users = await UserModel.find({_id: {$in: docs.map((d) => d.user_id)}})
+  const userIds = docs.map((d) => d.user_id);
+  const users = await UserModel.find({_id: {$in: userIds}})
     .select("username")
     .lean();
-  const usernames = new Map(users.map((u) => [String(u._id), u.username]));
+  const profiles = await Profile.find({user_id: {$in: userIds}})
+    .select("user_id avatar_url")
+    .lean();
+  const pictures = new Map(
+    profiles.map((p) => [String(p.user_id), safePicture(p.avatar_url)]),
+  );
+  const authors = new Map(
+    users.map((u) => [
+      String(u._id),
+      {username: u.username, profile_picture: pictures.get(String(u._id))},
+    ]),
+  );
 
   return res.json(
     docs.map((d) =>
-      publicComment(d, usernames.get(String(d.user_id)), req.account),
+      publicComment(d, authors.get(String(d.user_id)), req.account),
     ),
   );
 });
@@ -499,9 +581,7 @@ app.post("/api/recipes/:id/comments", requireUser, async (req, res) => {
     recipe_id: recipe._id,
     content,
   });
-  return res
-    .status(201)
-    .json(publicComment(doc, req.account.username, req.account));
+  return res.status(201).json(publicComment(doc, req.account, req.account));
 });
 
 app.put("/api/comments/:id", requireUser, requireValidId, async (req, res) => {
@@ -513,7 +593,7 @@ app.put("/api/comments/:id", requireUser, requireValidId, async (req, res) => {
   if (!doc) return res.status(404).json({error: "Comment not found."});
 
   await doc.set({content}).save();
-  return res.json(publicComment(doc, req.account.username, req.account));
+  return res.json(publicComment(doc, req.account, req.account));
 });
 
 app.delete(
