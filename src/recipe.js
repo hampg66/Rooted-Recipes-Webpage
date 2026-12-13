@@ -1,6 +1,13 @@
 // recipe page, e.g. recipe.html?id=1
-import {fetchRecipe} from "./data.js";
-import {api, isLoggedIn, logout, renderHeader, setupTheme} from "./common.js";
+import {clearRecipeCache, fetchRecipe, resized} from "./data.js";
+import {
+  api,
+  isLoggedIn,
+  logout,
+  renderHeader,
+  setupTheme,
+  wasLoggedIn,
+} from "./common.js";
 
 const id = new URLSearchParams(window.location.search).get("id") ?? "";
 const nameEl = document.getElementById("recipe-name");
@@ -15,6 +22,8 @@ function showText(elementId, text) {
 function showRecipe(recipe) {
   document.title = `${recipe.title} - Rooted Recipes`;
   nameEl.textContent = recipe.title;
+
+  document.getElementById("recipe-panel").classList.remove("loading");
 
   if (recipe.isOwner) {
     document.getElementById("edit-btn").href =
@@ -39,7 +48,7 @@ function showRecipe(recipe) {
   img.onerror = () => {
     img.style.visibility = "hidden";
   };
-  img.src = recipe.image; // an empty src also fires onerror
+  img.src = resized(recipe.image, 1000); // an empty src also fires onerror
   img.alt = recipe.title;
 
   // using textContent instead of innerHTML so the text can't inject HTML
@@ -61,7 +70,6 @@ function showRecipe(recipe) {
 }
 
 async function loadRecipe() {
-  nameEl.textContent = "Loading...";
   try {
     const recipe = id ? await fetchRecipe(id) : null;
     if (recipe) showRecipe(recipe);
@@ -95,6 +103,7 @@ deleteBtn.addEventListener("click", async () => {
   deleteBtn.disabled = true;
   const error = await deleteRecipe();
   if (!error) {
+    clearRecipeCache();
     window.location.href = "index.html";
     return;
   }
@@ -102,8 +111,16 @@ deleteBtn.addEventListener("click", async () => {
   document.getElementById("owner-message").textContent = error;
 });
 
+// ---------- Search ----------
+// searches from the home page
+document.getElementById("search").addEventListener("keydown", (e) => {
+  const term = e.target.value.trim();
+  if (e.key !== "Enter" || !term) return;
+  window.location.href = `index.html?search=${encodeURIComponent(term)}`;
+});
+
 // ---------- Header ----------
-let loggedIn = false;
+let loggedIn = wasLoggedIn();
 const loginBtn = document.getElementById("login-btn");
 
 loginBtn.addEventListener("click", async () => {

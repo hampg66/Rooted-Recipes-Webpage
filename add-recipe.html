@@ -12,6 +12,10 @@
           document.documentElement.dataset.theme = "dark";
         }
       } catch (e) {}
+      // Hide until the recipe being edited is loaded
+      if (new URLSearchParams(location.search).get("id")) {
+        document.documentElement.dataset.loading = "";
+      }
     </script>
     <script type="module" src="src/add-recipe.js" defer></script>
   </head>
@@ -32,6 +36,13 @@
         <a id="back-link" href="index.html" class="back-link">Back</a>
       </div>
     </div>
+
+    <script>
+      // Set the button before page draw
+      if (document.documentElement.dataset.theme === "dark") {
+        document.getElementById("theme-btn").textContent = "☀️";
+      }
+    </script>
 
     <form id="recipe-form" class="form-layout">
       <div class="pic-col">

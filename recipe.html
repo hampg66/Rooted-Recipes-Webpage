@@ -6,10 +6,13 @@
     <title>Recipe - Rooted Recipes</title>
     <link rel="stylesheet" type="text/css" href="src/styles.css" />
     <script>
-      // Apply the saved theme before the page draws (avoids a white flash)
+      // Apply the saved theme and login state before page draw
       try {
         if (localStorage.getItem("theme") === "dark") {
           document.documentElement.dataset.theme = "dark";
+        }
+        if (localStorage.getItem("loggedIn") === "true") {
+          document.documentElement.dataset.loggedIn = "";
         }
       } catch (e) {}
     </script>
@@ -25,6 +28,7 @@
           src="src/images/logo.png"
           alt="Rooted Recipes logo"
           class="brand-logo"
+          onerror="this.style.visibility = 'hidden'"
         />
         <span class="brand-name"
           >Rooted <span class="brand-accent">Recipes</span></span
@@ -41,10 +45,10 @@
 
       <div class="header-actions">
         <nav class="site-nav" aria-label="Account">
-          <a href="add-recipe.html" class="logged-in-only" hidden>Add Recipe</a>
-          <a href="profile.html" class="logged-in-only" hidden>Profile</a>
-          <a href="likes.html" class="logged-in-only" hidden>Likes</a>
-          <a href="favourites.html" class="logged-in-only" hidden>Favourites</a>
+          <a href="add-recipe.html" class="logged-in-only">Add Recipe</a>
+          <a href="profile.html" class="logged-in-only">Profile</a>
+          <a href="likes.html" class="logged-in-only">Likes</a>
+          <a href="favourites.html" class="logged-in-only">Favourites</a>
         </nav>
         <button
           id="theme-btn"
@@ -57,10 +61,19 @@
         <button id="login-btn" class="login-btn" type="button">Login</button>
       </div>
     </header>
+    <script>
+      // Set the buttons before page draws
+      if (document.documentElement.dataset.theme === "dark") {
+        document.getElementById("theme-btn").textContent = "☀️";
+      }
+      if (document.documentElement.dataset.loggedIn !== undefined) {
+        document.getElementById("login-btn").textContent = "Logout";
+      }
+    </script>
 
     <main class="content">
-      <div class="recipe-panel">
-        <h1 id="recipe-name" class="recipe-name"></h1>
+      <div id="recipe-panel" class="recipe-panel loading">
+        <h1 id="recipe-name" class="recipe-name">Loading...</h1>
         <p id="recipe-description" class="recipe-description" hidden></p>
         <p id="recipe-details" class="recipe-details" hidden></p>
 

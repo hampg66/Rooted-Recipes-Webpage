@@ -1,6 +1,9 @@
 :root {
   --green: #7b8f74;
-  --green-text: #5fa83f;
+  --green-text: #3f7f27;
+  --green-dark: #4f5f4a;
+  --success: #1a7a43;
+  --error: #c0392b;
   --cream: #fff7dd;
   --white: #ffffff;
   --text: #111111;
@@ -15,6 +18,9 @@
   --text: #f1f1f1;
   --grey: #3a3f37;
   --green: #4f5f4a;
+  --green-text: #5fa83f;
+  --success: #4cc584;
+  --error: #ff8a80;
 }
 
 body,
@@ -23,6 +29,10 @@ body,
   transition:
     background-color 0.3s,
     color 0.3s;
+}
+
+html {
+  overflow-y: scroll;
 }
 
 * {
@@ -44,9 +54,9 @@ body {
 }
 
 .site-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr min(330px, 20vw) 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 2rem;
   background: var(--surface);
@@ -79,7 +89,7 @@ body {
 }
 
 .search {
-  flex: 0 1 330px;
+  width: 100%;
   padding: 0.3rem 0.8rem;
   border: none;
   border-radius: 999px;
@@ -91,6 +101,7 @@ body {
 .header-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 1rem;
 }
 
@@ -110,6 +121,8 @@ body {
 }
 
 .login-btn {
+  min-width: 3.5rem;
+  text-align: right;
   background: none;
   border: none;
   color: var(--text);
@@ -131,8 +144,6 @@ body {
   background:
     url("/images/hero.jpg") center / cover no-repeat,
     #8a6a50;
-  background-size: 1500px;
-  background-repeat: repeat-x;
   border-bottom: 8px solid var(--green);
 }
 
@@ -157,6 +168,7 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 2rem;
+  min-height: 123px; /* space for the icons before load */
   margin-bottom: 1.2rem;
 }
 
@@ -208,6 +220,19 @@ body {
   transition: transform 0.2s;
 }
 
+.card-loading {
+  height: 187px;
+  border-radius: 8px;
+  background: var(--grey);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
 .card:hover {
   transform: translateY(-4px);
 }
@@ -218,6 +243,12 @@ body {
   object-fit: cover;
   display: block;
   background: #d9c9a8;
+}
+
+.card h3,
+.recipe-name,
+.green-box {
+  overflow-wrap: anywhere;
 }
 
 .card h3 {
@@ -288,7 +319,7 @@ body {
   gap: 0.7rem;
   padding: 1.5rem;
   border-radius: 10px;
-  background: var(--green);
+  background: var(--green-dark);
   color: var(--white);
   text-align: center;
 }
@@ -301,7 +332,7 @@ body {
 
 .login-error {
   margin: 0;
-  color: #ffb4b4;
+  color: #ffd6d6;
   font-size: 0.9rem;
 }
 
@@ -332,8 +363,8 @@ body {
 }
 
 .btn-primary {
-  background: var(--green-text);
-  color: var(--white);
+  background: #27c46f;
+  color: #111111;
 }
 
 .btn-secondary {
@@ -342,15 +373,49 @@ body {
 }
 
 /* ---------- Mobile ---------- */
-@media (max-width: 640px) {
+/* not enough room for one row, so the search bar gets its own */
+@media (max-width: 1150px) {
   .site-header {
-    flex-wrap: wrap;
-    padding: 0.6rem 1rem;
+    grid-template-columns: auto 1fr;
   }
 
   .search {
-    order: 3;
-    flex: 1 1 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 330px;
+  }
+
+  .header-actions,
+  .site-nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    grid-template-columns: 1fr auto auto;
+    padding: 0.6rem 1rem;
+  }
+
+  /* lets the links have their own row under the search bar */
+  .header-actions {
+    display: contents;
+  }
+
+  .site-nav {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  html:not([data-logged-in]) .site-nav {
+    display: none;
+  }
+
+  .search {
+    max-width: none;
   }
 
   .categories {
@@ -370,6 +435,7 @@ body {
 }
 
 .site-nav a {
+  white-space: nowrap;
   color: var(--text);
   text-decoration: none;
 }
@@ -379,7 +445,7 @@ body {
   text-decoration: underline;
 }
 
-.logged-in-only[hidden] {
+html:not([data-logged-in]) .logged-in-only {
   display: none;
 }
 
@@ -393,17 +459,13 @@ body {
 /* ---------- Likes / favourites page titles ---------- */
 .page-title {
   text-align: center;
-  font-size: 2.5rem;
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
   font-weight: normal;
   margin: 1rem 0 2rem;
 }
 
-.second-line {
-  padding-left: 80px;
-}
-
 .green {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 /* ---------- Profile + add recipe pages ---------- */
@@ -412,6 +474,11 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+html[data-loading] .page-pill,
+html[data-loading] .form-layout {
+  visibility: hidden;
 }
 
 .form-header {
@@ -485,6 +552,7 @@ body {
 
 .pic-box {
   width: 300px;
+  max-width: 100%;
   height: 230px;
   border-radius: 6px;
   font-weight: bold;
@@ -492,6 +560,7 @@ body {
 
 .fields {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -531,7 +600,7 @@ body {
 }
 
 .three-cols {
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .two-cols {
@@ -542,8 +611,9 @@ body {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  flex-wrap: wrap;
   gap: 15px;
-  margin-top: 25px;
+  margin-top: 10px;
 }
 
 .btn-green,
@@ -577,8 +647,14 @@ body {
 }
 
 .form-message {
-  color: #27a35e;
+  flex-basis: 100%;
+  text-align: right;
+  color: var(--success);
   font-weight: bold;
+}
+
+.form-message.error {
+  color: var(--error);
 }
 
 .bottom-strip {
@@ -592,6 +668,10 @@ body {
   border-radius: 20px;
   padding: 25px 35px 35px;
   margin-top: 20px;
+}
+
+.recipe-panel.loading .recipe-layout {
+  visibility: hidden;
 }
 
 .recipe-name {
@@ -644,7 +724,7 @@ body {
 .error-message {
   text-align: center;
   margin-top: 10px;
-  color: #d9534f;
+  color: var(--error);
   font-weight: bold;
 }
 
@@ -704,10 +784,15 @@ footer {
   padding: 10px 0 20px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .form-layout {
     flex-direction: column;
     gap: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .form-layout {
     padding: 25px 16px;
   }
 
