@@ -20,6 +20,12 @@ const profileSchema = new mongoose.Schema(
       default: "",
     },
 
+    favourite_food: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     avatar_url: {
       type: String,
       default: null,

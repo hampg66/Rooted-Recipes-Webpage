@@ -1,5 +1,22 @@
 /// <reference types="cypress" />
 
+import sampleRecipes from "../../scripts/sample-recipes.json";
+
+const recipes = sampleRecipes.map((r) => ({
+  id: r._id,
+  title: r.title,
+  category: r.category,
+  privacy: r.privacy,
+  thumbnail_url: null,
+  is_owner: false,
+  description: "",
+  prep_time_minutes: r.prepTimeMinutes,
+  cook_time_minutes: r.cookTimeMinutes,
+  servings: r.servings,
+  ingredients: r.ingredients,
+  steps: r.steps,
+}));
+
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -11,8 +28,7 @@ declare global {
   }
 }
 
-// Default responses for the whole API. Individual tests override any of these
-// by calling cy.intercept again (the most recently defined intercept wins).
+// Default responses for the whole API.
 Cypress.Commands.add("stubApi", () => {
   cy.intercept("GET", "/api/account", {
     statusCode: 200,
@@ -20,16 +36,41 @@ Cypress.Commands.add("stubApi", () => {
   }).as("account");
 
   // pages only show sample
-  cy.intercept("GET", "/api/recipes", {statusCode: 200, body: []}).as(
+  cy.intercept("GET", "/api/recipes", {statusCode: 200, body: recipes}).as(
     "recipes",
   );
   cy.intercept("POST", "/api/recipes", {statusCode: 201, body: {}}).as(
     "createRecipe",
   );
-  cy.intercept("GET", "/api/recipes/*", {
-    statusCode: 404,
-    body: {error: "Recipe not found."},
+  cy.intercept("GET", "/api/recipes/*", (req) => {
+    const recipe = recipes.find((r) => req.url.endsWith(`/${r.id}`));
+    if (recipe) req.reply({statusCode: 200, body: recipe});
+    else req.reply({statusCode: 404, body: {error: "Recipe not found."}});
   }).as("recipe");
+
+  cy.intercept("GET", "/api/recipes/*/comments", {
+    statusCode: 200,
+    body: [],
+  }).as("comments");
+
+  cy.intercept("GET", "/api/profile", {
+    statusCode: 200,
+    body: {
+      username: "jamesbakes",
+      display_name: "James Brown",
+      bio: "Baking breads, cakes and everything in between.",
+      favourite_food: "",
+      picture: null,
+    },
+  }).as("profile");
+
+  cy.intercept("POST", "https://api.cloudinary.com/**", {
+    statusCode: 200,
+    body: {
+      secure_url:
+        "https://res.cloudinary.com/ydpwb2qg/image/upload/v1794566827/pexels-shameel-mukkath-3421394-11161425.jpg",
+    },
+  }).as("upload");
 
   cy.intercept("POST", "/api/login", (req) => {
     req.reply({

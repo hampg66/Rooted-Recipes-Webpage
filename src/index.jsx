@@ -5,6 +5,7 @@ const {promisify} = require("node:util");
 const {connectDB} = require("./config/database");
 const {buildIndexes} = require("./models");
 const UserModel = require("./models/users");
+const Comment = require("./models/comment");
 const Profile = require("./models/profiles");
 const Recipe = require("./models/recipes");
 const Session = require("./models/session");
@@ -136,6 +137,18 @@ function publicAccount(account) {
   };
 }
 
+const OUR_PICTURES =
+  /^https:\/\/res\.cloudinary\.com\/ydpwb2qg\/image\/upload\/[\w./%~-]+$/;
+
+// pictures on cloudinary account
+function isOurPicture(url) {
+  return typeof url === "string" && url.length <= 500 && OUR_PICTURES.test(url);
+}
+
+function safePicture(url) {
+  return isOurPicture(url) ? url : null;
+}
+
 // Builds the User the rest of the app uses from the database documents. bio and avatar are kept in the separate profiles collection
 async function toAccount(userDoc) {
   const profile = await Profile.findOne({user_id: userDoc._id});
@@ -143,7 +156,7 @@ async function toAccount(userDoc) {
     id: String(userDoc._id),
     username: userDoc.username,
     email: userDoc.email,
-    profile_picture: profile?.avatar_url ?? null,
+    profile_picture: safePicture(profile?.avatar_url),
     bio: profile?.bio ?? null,
   });
 }
@@ -329,12 +342,15 @@ app.get("/api/recipes", async (req, res) => {
   res.json(docs.map(recipeSummary));
 });
 
+async function findVisibleRecipe(req) {
+  const {id} = req.params;
+  if (!mongoose.isValidObjectId(id)) return null;
+  return Recipe.findOne({_id: id, ...visibleTo(req.account)}).lean();
+}
+
 // someone else's private recipe gets the same 404 as a missing one, so its still private
 app.get("/api/recipes/:id", async (req, res) => {
-  const {id} = req.params;
-  const doc = mongoose.isValidObjectId(id)
-    ? await Recipe.findOne({_id: id, ...visibleTo(req.account)}).lean()
-    : null;
+  const doc = await findVisibleRecipe(req);
   if (!doc) return res.status(404).json({error: "Recipe not found."});
   return res.json(recipeDetails(doc, req.account));
 });
@@ -351,6 +367,7 @@ function readRecipe(body) {
     servings,
     ingredients,
     steps,
+    thumbnail_url,
   } = body ?? {};
 
   if (typeof title !== "string" || !title.trim()) {
@@ -359,6 +376,9 @@ function readRecipe(body) {
   // never make a recipe public on accident
   if (privacy !== "public" && privacy !== "private") {
     return {error: "Choose public or private."};
+  }
+  if (thumbnail_url !== undefined && !isOurPicture(thumbnail_url)) {
+    return {error: "That picture can't be used."};
   }
 
   return {
@@ -372,12 +392,12 @@ function readRecipe(body) {
       servings,
       ingredients,
       steps,
+      ...(thumbnail_url && {thumbnail_url}),
     },
   };
 }
 
-// matches the recipe only if the user owns it
-function ownedRecipe(req) {
+function ownedByUser(req) {
   return {_id: req.params.id, user_id: req.account.id};
 }
 
@@ -388,7 +408,7 @@ function requireUser(req, res, next) {
 
 function requireValidId(req, res, next) {
   if (mongoose.isValidObjectId(req.params.id)) return next();
-  return res.status(404).json({error: "Recipe not found."});
+  return res.status(404).json({error: "Not found."});
 }
 
 app.post("/api/recipes", requireUser, async (req, res) => {
@@ -410,7 +430,7 @@ app.put("/api/recipes/:id", requireUser, requireValidId, async (req, res) => {
   const {error, fields} = readRecipe(req.body);
   if (error) return res.status(400).json({error});
 
-  const doc = await Recipe.findOne(ownedRecipe(req));
+  const doc = await Recipe.findOne(ownedByUser(req));
   if (!doc) return res.status(404).json({error: "Recipe not found."});
 
   try {
@@ -429,9 +449,161 @@ app.delete(
   requireUser,
   requireValidId,
   async (req, res) => {
-    const {deletedCount} = await Recipe.deleteOne(ownedRecipe(req));
+    const {deletedCount} = await Recipe.deleteOne(ownedByUser(req));
     if (!deletedCount) {
       return res.status(404).json({error: "Recipe not found."});
+    }
+    await Comment.deleteMany({recipe_id: req.params.id}).catch(console.error);
+    return res.status(204).end();
+  },
+);
+
+// ---------- Profiles ----------
+const PROFILE_LIMITS = {display_name: 50, bio: 500, favourite_food: 100};
+
+// checks a profile sent by the form
+function readProfile(body) {
+  const fields = {};
+  for (const [name, limit] of Object.entries(PROFILE_LIMITS)) {
+    const value = body?.[name];
+    if (typeof value !== "string" || value.trim().length > limit) {
+      return {error: "Some profile details are invalid or too long."};
+    }
+    fields[name] = value.trim();
+  }
+
+  // no picture sent means it stays the same
+  const picture = body.picture;
+  if (picture !== undefined) {
+    if (picture !== null && !isOurPicture(picture)) {
+      return {error: "That picture can't be used."};
+    }
+    fields.avatar_url = picture;
+  }
+  return {fields};
+}
+
+function publicProfile(doc, account) {
+  return {
+    username: account.username,
+    display_name: doc?.display_name ?? "",
+    bio: doc?.bio ?? "",
+    favourite_food: doc?.favourite_food ?? "",
+    picture: safePicture(doc?.avatar_url),
+  };
+}
+
+app.get("/api/profile", requireUser, async (req, res) => {
+  const doc = await Profile.findOne({user_id: req.account.id}).lean();
+  res.json(publicProfile(doc, req.account));
+});
+
+app.put("/api/profile", requireUser, async (req, res) => {
+  const {error, fields} = readProfile(req.body);
+  if (error) return res.status(400).json({error});
+
+  const doc = await Profile.findOneAndUpdate(
+    {user_id: req.account.id},
+    {$set: fields},
+    {upsert: true, returnDocument: "after", runValidators: true},
+  );
+  return res.json(publicProfile(doc, req.account));
+});
+
+// ---------- Comments ----------
+const MAX_COMMENT_LENGTH = 1000;
+
+function checkComment(content) {
+  if (typeof content !== "string" || !content.trim()) {
+    return "Please write a comment.";
+  }
+  if (content.trim().length > MAX_COMMENT_LENGTH) {
+    return `Comments can be up to ${MAX_COMMENT_LENGTH} characters.`;
+  }
+  return null;
+}
+
+function publicComment(doc, author, account) {
+  const {createdAt, updatedAt} = doc;
+  return {
+    id: String(doc._id),
+    username: author?.username ?? "Deleted user",
+    picture: author?.profile_picture ?? null,
+    content: doc.content ?? "",
+    created_at: createdAt ?? doc._id.getTimestamp(),
+    edited: Boolean(createdAt && updatedAt && updatedAt > createdAt),
+    is_owner: account instanceof User && String(doc.user_id) === account.id,
+  };
+}
+
+// a recipe's comments
+app.get("/api/recipes/:id/comments", async (req, res) => {
+  const recipe = await findVisibleRecipe(req);
+  if (!recipe) return res.status(404).json({error: "Recipe not found."});
+
+  const docs = await Comment.find({recipe_id: recipe._id})
+    .sort({_id: -1})
+    .lean();
+  const userIds = docs.map((d) => d.user_id);
+  const users = await UserModel.find({_id: {$in: userIds}})
+    .select("username")
+    .lean();
+  const profiles = await Profile.find({user_id: {$in: userIds}})
+    .select("user_id avatar_url")
+    .lean();
+  const pictures = new Map(
+    profiles.map((p) => [String(p.user_id), safePicture(p.avatar_url)]),
+  );
+  const authors = new Map(
+    users.map((u) => [
+      String(u._id),
+      {username: u.username, profile_picture: pictures.get(String(u._id))},
+    ]),
+  );
+
+  return res.json(
+    docs.map((d) =>
+      publicComment(d, authors.get(String(d.user_id)), req.account),
+    ),
+  );
+});
+
+app.post("/api/recipes/:id/comments", requireUser, async (req, res) => {
+  const content = req.body?.content;
+  const error = checkComment(content);
+  if (error) return res.status(400).json({error});
+
+  const recipe = await findVisibleRecipe(req);
+  if (!recipe) return res.status(404).json({error: "Recipe not found."});
+
+  const doc = await Comment.create({
+    user_id: req.account.id,
+    recipe_id: recipe._id,
+    content,
+  });
+  return res.status(201).json(publicComment(doc, req.account, req.account));
+});
+
+app.put("/api/comments/:id", requireUser, requireValidId, async (req, res) => {
+  const content = req.body?.content;
+  const error = checkComment(content);
+  if (error) return res.status(400).json({error});
+
+  const doc = await Comment.findOne(ownedByUser(req));
+  if (!doc) return res.status(404).json({error: "Comment not found."});
+
+  await doc.set({content}).save();
+  return res.json(publicComment(doc, req.account, req.account));
+});
+
+app.delete(
+  "/api/comments/:id",
+  requireUser,
+  requireValidId,
+  async (req, res) => {
+    const {deletedCount} = await Comment.deleteOne(ownedByUser(req));
+    if (!deletedCount) {
+      return res.status(404).json({error: "Comment not found."});
     }
     return res.status(204).end();
   },
