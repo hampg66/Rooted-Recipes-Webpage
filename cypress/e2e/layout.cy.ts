@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 describe("Search bar", () => {
-  [1920, 1366, 1200, 1151, 1024, 768, 375].forEach((width) => {
+  [1920, 1366, 1251, 1200, 1151, 1024, 768, 375].forEach((width) => {
     it(`is centred at ${width} pixels, logged in or out`, () => {
       cy.viewport(width, 800);
       cy.visit("/");
