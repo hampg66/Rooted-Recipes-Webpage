@@ -373,8 +373,7 @@ body {
 }
 
 /* ---------- Mobile ---------- */
-/* not enough room for one row, so the search bar gets its own */
-@media (max-width: 1150px) {
+@media (max-width: 1250px) {
   .site-header {
     grid-template-columns: auto 1fr;
   }
