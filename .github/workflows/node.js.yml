@@ -115,14 +115,37 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          
-      - name: Cypress acceptance tests
-        uses: cypress-io/github-action@v6
+
+      # npm ci downloads the Cypress app unless already cached
+      - name: Cache Cypress binary
+        uses: actions/cache@v4
         with:
-          build: npm run build
-          start: npm run preview -- --host 127.0.0.1
-          wait-on: "http://127.0.0.1:4173"
-          config: excludeSpecPattern=cypress/e2e/api.cy.ts
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: cypress-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build website
+        run: npm run build
+
+      - name: Start the site
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4173 > /dev/null; then
+              echo "Site is up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Site didn't start within 30s:"
+          cat preview.log
+          exit 1
+
+      - name: Cypress acceptance tests
+        run: npx cypress run --config excludeSpecPattern=cypress/e2e/api.cy.ts
 
       - name: Upload screenshots of failed tests
         if: failure()
