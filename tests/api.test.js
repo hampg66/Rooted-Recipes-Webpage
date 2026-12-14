@@ -429,3 +429,14 @@ describe("profiles", () => {
       .expect(400);
   });
 });
+
+describe("errors", () => {
+  it("answers a body that isn't valid JSON with a 400, not a 500", async () => {
+    const res = await request(app)
+      .post("/api/login")
+      .set("Content-Type", "application/json")
+      .send('{"identifier": "sam",')
+      .expect(400);
+    expect(res.body).toEqual({error: "The request body isn't valid JSON."});
+  });
+});

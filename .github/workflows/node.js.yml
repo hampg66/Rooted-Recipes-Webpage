@@ -115,7 +115,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          
+
       - name: Cypress acceptance tests
         uses: cypress-io/github-action@v6
         with:
