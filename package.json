@@ -43,6 +43,7 @@
     "coverage": "vitest run --coverage",
     "lint": "eslint",
     "prettier": "prettier --write .",
+    "format:check": "prettier --check .",
     "types": "tsc",
     "prepare": "husky install",
     "cy:open": "cypress open",
