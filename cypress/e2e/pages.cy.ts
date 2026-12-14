@@ -62,6 +62,7 @@ describe("Likes and favourites", () => {
 
   it("lists only the liked recipes on the likes page", () => {
     cy.get(".card").eq(1).find('[aria-label="Like recipe"]').click();
+    cy.wait("@like");
     asUser();
     cy.get('.site-nav a[href="likes.html"]').click();
     cy.wait("@account");
@@ -71,6 +72,7 @@ describe("Likes and favourites", () => {
 
   it("lists only the saved recipes on the favourites page", () => {
     cy.get(".card").eq(4).find('[aria-label="Save recipe"]').click();
+    cy.wait("@favourite");
     asUser();
     cy.get('.site-nav a[href="favourites.html"]').click();
     cy.wait("@account");

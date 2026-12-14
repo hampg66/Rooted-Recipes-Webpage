@@ -101,6 +101,7 @@ describe("Recipes from the database", () => {
     cy.get(".card").should("have.length", 2);
     cy.login();
     cy.get(".card").first().find('[aria-label="Like recipe"]').click();
+    cy.wait("@like");
     cy.intercept("GET", "/api/account", {body: {role: "User"}});
     cy.visit("/likes.html");
     cy.get(".card h3").should("have.length", 1).and("have.text", title);
