@@ -1,5 +1,4 @@
 // profile page (must be logged in)
-// TODO: save to the database, only localStorage for now
 import {api, requireLogin, setupTheme, showMessage} from "./common.js";
 import {resized} from "./data.js";
 import {uploadPicture} from "./upload.js";
