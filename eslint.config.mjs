@@ -7,7 +7,8 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["**/*.js"],
+    // Express back end
+    files: ["**/*.js", "**/*.jsx"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "commonjs",

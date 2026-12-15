@@ -1,0 +1,2 @@
+# Store and check out text files with LF line endings so checkouts and the Prettier hook stops rewriting them
+* text=auto eol=lf

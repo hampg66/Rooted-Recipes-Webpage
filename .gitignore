@@ -39,3 +39,6 @@ cypress/videos/
 
 # Vitest coverage report
 coverage/
+
+# Wrangler local dev
+.wrangler/
