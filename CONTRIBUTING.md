@@ -47,7 +47,7 @@ npm test
 npm run build
 ```
 
-`npm test` runs the unit and API tests against a temporary MongoDB so it doesn't change the real database. If you add or change an API route, add a test for it in `tests/`. CI fails if coverage drops too low,  you can check with `npm run coverage`.
+`npm test` runs the unit and API tests against a temporary MongoDB so it doesn't change the real database. If you add or change an API route, add a test for it in `tests/`. CI fails if coverage drops too low, you can check with `npm run coverage`.
 
 If you changed anything in the UI, run the Cypress tests:
 
