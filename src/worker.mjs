@@ -1,4 +1,5 @@
 import {handleAsNodeRequest} from "cloudflare:node";
+import {DurableObject} from "cloudflare:workers";
 import mongoose from "mongoose";
 import backend from "./index.jsx";
 import database from "./config/database.js";
@@ -12,17 +13,31 @@ const {log, errorFields} = monitoring;
 
 app.listen(3000);
 
-let indexesBuilt = false;
+// all API requests go through one object
+export class Api extends DurableObject {
+  ready() {
+    this.connecting ??= this.connect().catch((error) => {
+      this.connecting = null;
+      throw error;
+    });
+    return this.connecting;
+  }
+
+  async connect() {
+    await mongoose.disconnect();
+    await connectDB(this.env.MONGODB_URI);
+    await buildIndexes();
+  }
+
+  async fetch(request) {
+    await this.ready();
+    return handleAsNodeRequest(3000, request);
+  }
+}
 
 async function handle(request, env) {
   try {
-    // open a fresh connection for every request and close it afterwards
-    await connectDB(env.MONGODB_URI);
-    if (!indexesBuilt) {
-      await buildIndexes();
-      indexesBuilt = true;
-    }
-    return await handleAsNodeRequest(3000, request);
+    return await env.API.getByName("main").fetch(request);
   } catch (error) {
     log("error", "worker_request_failed", {
       request_id: request.headers.get("cf-ray"),
@@ -33,8 +48,6 @@ async function handle(request, env) {
       {error: "Service temporarily unavailable."},
       {status: 503},
     );
-  } finally {
-    await mongoose.disconnect().catch(() => {});
   }
 }
 
