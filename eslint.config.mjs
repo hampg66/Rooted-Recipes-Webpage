@@ -3,7 +3,7 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["dist/**", "node_modules/**"],
+    ignores: ["dist/**", "node_modules/**", "coverage/**"],
   },
   js.configs.recommended,
   {
@@ -18,7 +18,7 @@ export default [
     },
   },
   {
-    // front-end files use import/export, the back end uses require
+    // front-end files use import/export. back end uses require
     files: [
       "src/main.js",
       "src/comments.js",
@@ -32,6 +32,14 @@ export default [
     languageOptions: {
       sourceType: "module",
       globals: globals.browser,
+    },
+  },
+  {
+    // Vitest test files use import. helpers use require
+    files: ["tests/**/*.test.js"],
+    languageOptions: {
+      sourceType: "module",
+      globals: globals.node,
     },
   },
 ];

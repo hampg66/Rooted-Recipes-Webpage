@@ -36,3 +36,6 @@ dist/
 # Cypress run output
 cypress/screenshots/
 cypress/videos/
+
+# Vitest coverage report
+coverage/
