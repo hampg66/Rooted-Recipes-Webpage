@@ -1,14 +1,14 @@
 # Rooted Recipes
 
-> _A recipe sharing website, built with a DevOps workflow._
+> _A recipe sharing website built with DevOps workflow._
 
 ## Highlights
 
 - Browse, search and share recipes through a multi-page web front end
 - Express REST API backed by MongoDB Atlas (Mongoose models for users, recipes, likes, favourites, comments and profiles)
 - Automated linting and formatting (ESLint, Prettier) enforced on every commit with Husky
-- Continuous integration with GitHub Actions
-- End-to-end tests written with Cypress
+- Continuous integration with GitHub Actions. These are linting, tests with coverage, a build and browser tests on every pull request
+- Unit and API tests written with Vitest. End to end tests are written with Cypress
 - Hosted on Cloudflare Workers
 
 ## Overview
@@ -19,12 +19,12 @@ This is a proof of concept of a recipes sharing website developed for COM619 - D
 
 | Area          | Technology                                  |
 | ------------- | ------------------------------------------- |
-| Front end     | HTML, JavaScript, React 19, Tailwind CSS 4  |
+| Front end     | HTML, CSS, JavaScript                       |
 | Build tooling | Vite 8                                      |
 | Back end      | Node.js 22, Express 5                       |
 | Database      | MongoDB Atlas, Mongoose 9                   |
 | Hosting       | Cloudflare Workers (deployed with Wrangler) |
-| Testing       | Cypress (end-to-end)                        |
+| Testing       | Vitest (unit and API), Cypress (end to end) |
 | Code quality  | ESLint, Prettier, Husky (pre-commit hooks)  |
 | CI            | GitHub Actions                              |
 
@@ -44,6 +44,17 @@ Open it in your browser to browse the available recipes.
 ## Installation
 
 See [Getting set up](CONTRIBUTING.md#getting-set-up) in the contributing guide.
+
+## Testing
+
+```sh
+npm test          # unit and API tests
+npm run coverage  # the same tests with a coverage report
+```
+
+These use a temporary MongoDB, so they don't need a `.env` file. The first run downloads MongoDB, which can take a minute.
+
+For the Cypress tests, look at [Pull requests](CONTRIBUTING.md#pull-requests) in the contributing guide.
 
 ## Feedback and contributing
 

@@ -43,8 +43,11 @@ Before opening a pull request, check that these pass locally:
 
 ```sh
 npm run lint
+npm test
 npm run build
 ```
+
+`npm test` runs the unit and API tests against a temporary MongoDB so it doesn't change the real database. If you add or change an API route, add a test for it in `tests/`. CI fails if coverage drops too low,  you can check with `npm run coverage`.
 
 If you changed anything in the UI, run the Cypress tests:
 
@@ -66,7 +69,7 @@ Then open a pull request into `main`:
 - Write down what the PR does and how you tested it.
 - Link the issue with `Closes #12` (use the real issue number), so the issue closes when the PR is merged.
 - Keep each PR to one feature so that it can be reviewed quickly.
-- GitHub Actions builds every pull request. Don't merge while CI is failing.
+- GitHub Actions lints, tests and builds every pull request and runs the Cypress tests. Don't merge while CI is failing.
 
 ## Reviews
 
