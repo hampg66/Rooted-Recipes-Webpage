@@ -11,6 +11,7 @@ const Like = require("./models/like");
 const Profile = require("./models/profiles");
 const Recipe = require("./models/recipes");
 const Session = require("./models/session");
+const {log, errorFields, requestLogger} = require("./monitoring");
 const app = express();
 
 const scrypt = promisify(crypto.scrypt);
@@ -99,15 +100,35 @@ class Recipes {
   }
 }
 
-// Dummy hash used to equalise login timing when the account doesn't exist.
-// Created so no crypto runs in global scope (required on Cloudflare Workers).
+// Dummy hash used to equalise login timing when the account doesn't exist
 let dummyHashPromise;
 function getDummyHash() {
   dummyHashPromise ??= hashPassword(crypto.randomBytes(16).toString("hex"));
   return dummyHashPromise;
 }
 
+app.use(requestLogger);
 app.use(express.json());
+
+// health check for uptime monitors
+app.get("/api/health", async (req, res) => {
+  const start = performance.now();
+  try {
+    await mongoose.connection.db.admin().ping();
+    return res.json({
+      status: "ok",
+      database: "up",
+      database_ms: Math.round(performance.now() - start),
+    });
+  } catch (error) {
+    log("error", "health_check_failed", {
+      request_id: req.id,
+      ...errorFields(error),
+    });
+    return res.status(503).json({status: "error", database: "down"});
+  }
+});
+
 // Reads a single cookie value from the Cookie header
 function getCookie(req, name) {
   const header = req.headers.cookie;
@@ -217,6 +238,7 @@ app.post("/api/users", async (req, res) => {
     });
   } catch (error) {
     if (error?.code === 11000) {
+      log("warn", "signup_duplicate", {request_id: req.id});
       return res.status(409).json({
         error: "Username and email must be unique.",
       });
@@ -236,6 +258,7 @@ app.post("/api/users", async (req, res) => {
     throw error;
   }
 
+  log("info", "signup", {request_id: req.id, user_id: String(userDoc._id)});
   return res.status(201).json(publicAccount(await toAccount(userDoc)));
 });
 
@@ -268,6 +291,11 @@ app.post("/api/login", async (req, res) => {
     userDoc ? userDoc.password_hash : await getDummyHash(),
   );
   if (!userDoc || !passwordOk) {
+    // log only why it failed
+    log("warn", "login_failed", {
+      request_id: req.id,
+      reason: userDoc ? "wrong_password" : "unknown_account",
+    });
     return res.status(401).json({error: "Invalid credentials."});
   }
 
@@ -278,6 +306,7 @@ app.post("/api/login", async (req, res) => {
     expires_at: new Date(Date.now() + SESSION_TTL_MS),
   });
 
+  log("info", "login", {request_id: req.id, user_id: String(userDoc._id)});
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -292,6 +321,9 @@ app.post("/api/login", async (req, res) => {
 app.post("/api/logout", async (req, res) => {
   const token = getCookie(req, SESSION_COOKIE);
   if (token) await Session.deleteOne({token_hash: hashToken(token)});
+  if (req.account instanceof User) {
+    log("info", "logout", {request_id: req.id, user_id: req.account.id});
+  }
 
   res.clearCookie(SESSION_COOKIE, {
     httpOnly: true,
@@ -657,7 +689,12 @@ app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({error: "The request body isn't valid JSON."});
   }
-  console.error(err);
+  log("error", "unhandled_error", {
+    request_id: req.id,
+    method: req.method,
+    path: req.path,
+    ...errorFields(err),
+  });
   res.status(500).json({error: "Something went wrong. Please try again."});
 });
 
