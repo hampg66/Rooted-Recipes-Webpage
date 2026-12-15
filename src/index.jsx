@@ -6,6 +6,8 @@ const {connectDB} = require("./config/database");
 const {buildIndexes} = require("./models");
 const UserModel = require("./models/users");
 const Comment = require("./models/comment");
+const Favourite = require("./models/favourite");
+const Like = require("./models/like");
 const Profile = require("./models/profiles");
 const Recipe = require("./models/recipes");
 const Session = require("./models/session");
@@ -453,10 +455,50 @@ app.delete(
     if (!deletedCount) {
       return res.status(404).json({error: "Recipe not found."});
     }
-    await Comment.deleteMany({recipe_id: req.params.id}).catch(console.error);
+    for (const Model of [Comment, Like, Favourite]) {
+      await Model.deleteMany({recipe_id: req.params.id}).catch(console.error);
+    }
     return res.status(204).end();
   },
 );
+
+// ---------- Likes and favourites ----------
+async function savedRecipeIds(Model, account) {
+  const docs = await Model.find({user_id: account.id})
+    .select("recipe_id")
+    .lean();
+  return docs.map((d) => String(d.recipe_id));
+}
+
+// the ids of the recipes the user has liked and favourited
+app.get("/api/saved", requireUser, async (req, res) => {
+  res.json({
+    likes: await savedRecipeIds(Like, req.account),
+    favourites: await savedRecipeIds(Favourite, req.account),
+  });
+});
+
+for (const [path, Model] of [
+  ["/api/recipes/:id/like", Like],
+  ["/api/recipes/:id/favourite", Favourite],
+]) {
+  app.put(path, requireUser, async (req, res) => {
+    const recipe = await findVisibleRecipe(req);
+    if (!recipe) return res.status(404).json({error: "Recipe not found."});
+
+    try {
+      await Model.create({user_id: req.account.id, recipe_id: recipe._id});
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+    }
+    return res.status(204).end();
+  });
+
+  app.delete(path, requireUser, requireValidId, async (req, res) => {
+    await Model.deleteOne({user_id: req.account.id, recipe_id: req.params.id});
+    return res.status(204).end();
+  });
+}
 
 // ---------- Profiles ----------
 const PROFILE_LIMITS = {display_name: 50, bio: 500, favourite_food: 100};

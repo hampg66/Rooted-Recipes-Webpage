@@ -4,11 +4,9 @@ import {
   api,
   hideBrokenImages,
   isLoggedIn,
-  loadSet,
   logout,
   renderHeader,
   requireLogin,
-  saveSet,
   setupTheme,
   wasLoggedIn,
 } from "./common.js";
@@ -22,8 +20,9 @@ const state = {
   loggedIn: wasLoggedIn(),
   search: new URLSearchParams(window.location.search).get("search") ?? "",
   category: null,
-  liked: loadSet("likes"),
-  saved: loadSet("favourites"),
+  liked: new Set(),
+  saved: new Set(),
+  savedLoaded: false,
 };
 
 // ---------- Icons ----------
@@ -129,7 +128,7 @@ function renderLoading() {
 }
 
 function renderRecipes() {
-  if (!state.recipes) {
+  if (!state.recipes || (page !== "home" && !state.savedLoaded)) {
     renderLoading();
     return;
   }
@@ -166,6 +165,80 @@ function closeModal() {
   showLoginError("");
 }
 
+// ---------- Likes and favourites ----------
+let queue = Promise.resolve();
+function inOrder(task) {
+  queue = queue.then(task).catch(console.error);
+  return queue;
+}
+
+function markSaved(kind, id, on) {
+  const set = kind === "like" ? state.liked : state.saved;
+  if (on) set.add(id);
+  else set.delete(id);
+  renderRecipes();
+}
+
+async function sendSaved(kind, id, on) {
+  try {
+    return await api(`/api/recipes/${encodeURIComponent(id)}/${kind}`, {
+      method: on ? "PUT" : "DELETE",
+      keepalive: true,
+    });
+  } catch {
+    return {ok: false};
+  }
+}
+
+const saving = new Set();
+
+async function toggleSaved(kind, id) {
+  const key = `${kind} ${id}`;
+  if (saving.has(key)) return;
+  saving.add(key);
+
+  const on = !(kind === "like" ? state.liked : state.saved).has(id);
+  markSaved(kind, id, on);
+
+  await inOrder(async () => {
+    const {ok, status} = await sendSaved(kind, id, on);
+    if (!state.loggedIn) return; // logged out while saving
+    markSaved(kind, id, ok ? on : !on);
+    if (status === 401) {
+      setLoggedIn(false);
+      clearSaved();
+      renderRecipes();
+      openModal();
+    } else if (!ok) {
+      alert("Could not save your change. Please try again.");
+    }
+  });
+  saving.delete(key);
+}
+
+function clearSaved() {
+  state.liked = new Set();
+  state.saved = new Set();
+}
+
+async function loadSaved() {
+  try {
+    const {ok, status, body} = await api("/api/saved");
+    if (!ok) throw new Error(`status ${status}`);
+    if (!state.loggedIn) return;
+    state.liked = new Set(body.likes);
+    state.saved = new Set(body.favourites);
+  } catch (error) {
+    console.error("Could not load likes and favourites:", error);
+    if (page !== "home") {
+      noResults.textContent =
+        "Could not load your recipes. Please try again later.";
+    }
+  }
+  state.savedLoaded = true;
+  renderRecipes();
+}
+
 // ---------- Events ----------
 categoryList?.addEventListener("click", (e) => {
   const btn = e.target.closest(".category");
@@ -193,18 +266,14 @@ recipeGrid.addEventListener("click", (e) => {
     return;
   }
 
-  const like = btn.dataset.action === "like";
-  const set = like ? state.liked : state.saved;
-  if (set.has(id)) set.delete(id);
-  else set.add(id);
-  saveSet(like ? "likes" : "favourites", set);
-  renderRecipes();
+  toggleSaved(btn.dataset.action === "like" ? "like" : "favourite", id);
 });
 
 loginBtn.addEventListener("click", async () => {
   if (state.loggedIn) {
     await logout();
     setLoggedIn(false);
+    clearSaved();
     loadRecipes(); // hides private recipes
     // likes/favourites need you to be logged in
     if (page !== "home") window.location.href = "index.html";
@@ -341,6 +410,15 @@ async function loadRecipes() {
       ? noResultsText
       : "Could not load the recipes. Please try again later.";
   renderRecipes();
+  if (state.loggedIn) await inOrder(loadSaved);
+}
+
+// likes and favourites previously saved here
+try {
+  localStorage.removeItem("likes");
+  localStorage.removeItem("favourites");
+} catch {
+  // localStorage might be blocked
 }
 
 // Wait for the account before loading recipes

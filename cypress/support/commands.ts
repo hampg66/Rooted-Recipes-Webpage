@@ -53,6 +53,26 @@ Cypress.Commands.add("stubApi", () => {
     body: [],
   }).as("comments");
 
+  // remember likes and favourites between pages
+  const saved: Record<string, Set<string>> = {
+    like: new Set(),
+    favourite: new Set(),
+  };
+  cy.intercept("GET", "/api/saved", (req) => {
+    req.reply({
+      statusCode: 200,
+      body: {likes: [...saved.like], favourites: [...saved.favourite]},
+    });
+  }).as("saved");
+  for (const kind of ["like", "favourite"]) {
+    cy.intercept(`/api/recipes/*/${kind}`, (req) => {
+      const id = req.url.split("/").at(-2) ?? "";
+      if (req.method === "PUT") saved[kind].add(id);
+      else saved[kind].delete(id);
+      req.reply({statusCode: 204});
+    }).as(kind);
+  }
+
   cy.intercept("GET", "/api/profile", {
     statusCode: 200,
     body: {

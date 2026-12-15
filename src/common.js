@@ -59,25 +59,6 @@ export function showMessage(text, isError = false) {
   message.classList.toggle("error", isError);
 }
 
-// ---------- Likes and favourites ----------
-// TODO: save these to the database once we have API routes for them
-export function loadSet(key) {
-  try {
-    const ids = JSON.parse(localStorage.getItem(key));
-    return new Set(Array.isArray(ids) ? ids : []);
-  } catch {
-    return new Set();
-  }
-}
-
-export function saveSet(key, set) {
-  try {
-    localStorage.setItem(key, JSON.stringify([...set]));
-  } catch {
-    // localStorage might be blocked
-  }
-}
-
 // ---------- Dark / light mode ----------
 // the saved theme is applied in each page's <head>, this just sets up the button
 export function applyTheme(theme) {
